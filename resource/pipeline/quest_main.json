@@ -1,0 +1,371 @@
+{
+    // 仅 Quest_Round 限制整次任务的推关数；每关动作可重复执行。
+    // 优先在主线页继续新关卡，检测到页面未刷新才退出重进。
+    "Quest_Main": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "RecoverHome",
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_Round",
+            "Quest_Finish"
+        ],
+        "timeout": 20000,
+        "on_error": [
+            "Resume_Quest"
+        ]
+    },
+    "Quest_Round": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_ToLevel"
+        ],
+        "max_hit": 1
+    },
+    // 关卡列表 → Quest_OnLevelPage；已在当前主线详情 → Quest_CheckType。
+    "Quest_ToLevel": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "QuestRefreshMain",
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[Anchor]Quest_OnLevelPage"
+        ],
+        "timeout": 45000,
+        "custom_action_param": {
+            "phase": "round"
+        },
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_OnLevelPage": {
+        "recognition": "OCR",
+        "roi": [
+            700,
+            250,
+            360,
+            110
+        ],
+        "expected": "^主线关卡$",
+        "action": "DoNothing",
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_EnterMain"
+        ],
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_EnterMain": {
+        "recognition": "OCR",
+        "roi": [
+            700,
+            250,
+            360,
+            110
+        ],
+        "expected": "^主线关卡$",
+        "action": "Click",
+        "target": [
+            870,
+            215
+        ],
+        "post_delay": 3500,
+        "timeout": 45000,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_CheckType"
+        ],
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_CheckType": {
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_PlayStory",
+            "Quest_StartBattle"
+        ],
+        "timeout": 12000,
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_PlayStory": {
+        "recognition": "OCR",
+        "roi": [
+            950,
+            600,
+            330,
+            120
+        ],
+        "expected": "播放剧情",
+        "action": "Custom",
+        "timeout": 10000,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_StoryPanel"
+        ],
+        "custom_action": "QuestStart",
+        "custom_action_param": {
+            "kind": "story"
+        },
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    // 剧情继续 → Quest_StoryWait；已进入准备页 → Quest_TeamSetup。
+    "Quest_StoryPanel": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "QuestStoryControl",
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[Anchor]Quest_StoryWait"
+        ],
+        "timeout": 30000,
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_StoryWait": {
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_StoryReward",
+            "Quest_StoryDone",
+            "Quest_StoryChoice",
+            "Quest_StoryClick"
+        ],
+        "timeout": 10000,
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_StoryChoice": {
+        "recognition": "ColorMatch",
+        "roi": [
+            600,
+            240,
+            680,
+            260
+        ],
+        "lower": [
+            225,
+            95,
+            135
+        ],
+        "upper": [
+            255,
+            175,
+            205
+        ],
+        "count": 400,
+        "action": "Custom",
+        "custom_action": "StoryPickChoice",
+        "post_delay": 1800,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_StoryWait"
+        ]
+    },
+    "Quest_StoryClick": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "QuestStoryAdvance",
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_StoryWait"
+        ],
+        "timeout": 15000,
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_StoryReward": {
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            1280,
+            720
+        ],
+        "expected": "获得了以下奖励",
+        "action": "Click",
+        "target": [
+            640,
+            652
+        ],
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_BackToList"
+        ]
+    },
+    "Quest_StartBattle": {
+        "recognition": "OCR",
+        "roi": [
+            950,
+            600,
+            330,
+            120
+        ],
+        "expected": "开始关卡",
+        "action": "Custom",
+        "timeout": 10000,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_TeamSetup"
+        ],
+        "custom_action": "QuestStart",
+        "custom_action_param": {
+            "kind": "battle"
+        },
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_TeamSetup": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "AutoTeam",
+        "custom_action_param": {
+            "type": "default"
+        },
+        "timeout": 60000,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_BattlePrep"
+        ],
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    // 出击后优先认 Quest_BattleEnd，再认 Quest_BattleSkip；错关 → Quest_ToLevel，关闭战斗候选。
+    "Quest_BattlePrep": {
+        "recognition": "OCR",
+        "roi": [940, 520, 340, 200],
+        "expected": "^出击$|一键编队",
+        "action": "Custom",
+        "timeout": 12000,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[Anchor]Quest_BattleEnd",
+            "[Anchor]Quest_BattleSkip"
+        ],
+        "custom_action": "QuestStart",
+        "custom_action_param": {
+            "kind": "go"
+        },
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    // 错关刷新时禁用原本的跳过候选。
+    "Quest_BattlePrep_NoSkip": {"enabled": false},
+    "Quest_BattleSkip": {
+        "recognition": "OCR",
+        "roi": [960, 0, 320, 150],
+        "expected": "SKIP",
+        "action": "Click",
+        "target": [
+            1200,
+            68
+        ],
+        "post_delay": 4000,
+        "timeout": 25000,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_BattleEnd",
+            "Quest_BattleSkip"
+        ],
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    // 胜利 → Quest_BackToList；战败或未确认胜利 → Quest_Finish。
+    "Quest_BattleEnd": {
+        "recognition": "Or",
+        "any_of": [
+            {"recognition": "OCR", "roi": [680, 0, 600, 170], "expected": "VICTORY|DEFEAT"},
+            {"recognition": "OCR", "roi": [0, 560, 1280, 160], "expected": "战斗报告|再战"}
+        ],
+        "action": "Custom",
+        "custom_action": "QuestSettle",
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[Anchor]Quest_BackToList"
+        ],
+        "timeout": 20000,
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_BackToList": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "QuestRefreshMain",
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_Round",
+            "Quest_Finish"
+        ],
+        "timeout": 45000,
+        "custom_action_param": {
+            "phase": "after"
+        },
+        "on_error": [
+            "Resume_QuestStage"
+        ]
+    },
+    "Quest_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Task_ReturnHome"
+        ]
+    },
+    "Quest_FlagDetail": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    400,
+                    90
+                ],
+                "expected": "主线关卡"
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    950,
+                    600,
+                    330,
+                    120
+                ],
+                "expected": "播放剧情|开始关卡"
+            }
+        ]
+    },
+    "Quest_StoryDone": {
+        "recognition": "Or",
+        "any_of": [
+            "Quest_FlagDetail",
+            "Quest_OnLevelPage"
+        ],
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "Quest_BackToList"
+        ]
+    },
+    "Quest_ResultVictory": {
+        "recognition": "Or",
+        "any_of": ["Sim_ResultVictory"]
+    }
+}

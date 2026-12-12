@@ -1,0 +1,102 @@
+{
+    // ============================================================
+    // 学园约会（每日 5 次，单个角色每日只能约 1 次）
+    //   主界面 → 学员 → 学园场景 → 扫描校区登场学员头像
+    //   → 按顺序进入目标角色所在校区地图 → 识别并点击头像位置 → 多角色页匹配卡片 → 确认
+    //   → 剧情（快进 + 随机选项）→ 清理「LEVEL UP 好感度」与 Tweety 弹窗（含留言选择）
+    //   → 继续下一个预设角色或自动识别剩余角色，次数用完为止
+    //   具体实现见 src/muv/actions/date.py
+    // ============================================================
+
+    "Date_Task": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "DateRun",
+        "custom_action_param": {
+            "times": 5,
+            "characters": []
+        },
+        "timeout": 1800000,
+        "next": ["Date_Visit"],
+        "on_error": ["Resume_Date"]
+    },
+
+    // 逐个打开候选约会。成功确认 → 剧情；跳过该候选 → 继续；候选用完 → 收尾。
+    "Date_Visit": {
+        "action": "Custom",
+        "custom_action": "DateVisit",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": ["[Anchor]Date_Finish"],
+        "on_error": ["Resume_Date"]
+    },
+
+    // 每次识别并推进一帧。剧情等待 → 重试；确认结算 → 结算；未正常结束 → 下一候选。
+    "Date_Story": {
+        "action": "Custom",
+        "custom_action": "DateStory",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": ["[Anchor]Date_Settle"],
+        "on_error": ["Resume_Date"]
+    },
+
+    "Date_Settle": {
+        "action": "Custom",
+        "custom_action": "DateSettle",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": ["Date_Visit"],
+        "on_error": ["Resume_Date"]
+    },
+
+    "Date_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome"],
+        "on_error": ["Resume_Date"]
+    },
+
+    // 参数载体：5 个预设角色槽位写这里（interface 的「约会角色1~5」下拉选项各自覆盖对应节点）。
+    // 使用 TaskSettings 自定义动作保留 custom_action_param，避免被 DoNothing 裁剪。
+    "Date_Character_1": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "TaskSettings",
+        "custom_action_param": {
+            "character": ""
+        }
+    },
+    "Date_Character_2": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "TaskSettings",
+        "custom_action_param": {
+            "character": ""
+        }
+    },
+    "Date_Character_3": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "TaskSettings",
+        "custom_action_param": {
+            "character": ""
+        }
+    },
+    "Date_Character_4": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "TaskSettings",
+        "custom_action_param": {
+            "character": ""
+        }
+    },
+    "Date_Character_5": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "TaskSettings",
+        "custom_action_param": {
+            "character": ""
+        }
+    }
+}

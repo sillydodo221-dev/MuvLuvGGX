@@ -1,0 +1,40 @@
+{
+    // ============================================================
+    // 一键领取：先补未完成的每日任务（跳过招募），再依次检查
+    // 每日 → 每周 → 成就 三个页签，亮粉才领，全完成或不可领立刻切下一页。
+    // ============================================================
+
+    "Daily_ClaimAll": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "RecoverHome",
+        "next": ["[JumpBack]Popup_Interrupt", "Daily_Work", "Daily_Claim"],
+        "timeout": 20000,
+        "on_error": ["Resume_Daily"]
+    },
+
+    // 先把未完成的每日任务做掉（跳过招募），再进入领取链路
+    "Daily_Work": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "DailyWork",
+        "next": ["[JumpBack]Popup_Interrupt", "Daily_Claim"],
+        "on_error": ["Resume_Daily"]
+    },
+
+    // 统一检测并领取每日 / 每周 / 成就（全部完成后再执行 0 等待直接收尾）
+    "Daily_Claim": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "DailyClaim",
+        "timeout": 120000,
+        "next": ["[JumpBack]Popup_Interrupt", "Daily_Finish"],
+        "on_error": ["Resume_Daily"]
+    },
+
+    "Daily_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome"]
+    }
+}

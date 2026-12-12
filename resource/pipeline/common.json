@@ -1,0 +1,155 @@
+{
+    "Task_Operation": {"action": "Custom", "custom_action": "TaskSettings"},
+    // ============================================================
+    // 通用层：主界面判定、返回箭头、弹窗处理、任务途中接管恢复
+    //
+    // 注意：本作 OCR 在小 ROI 上容易检测失败（PaddleOCR 对小图检测不稳），
+    //       因此统一用全屏 ROI + 精确正则 ^词$ 锚定，保证唯一命中。
+    // ============================================================
+
+    // 主界面标志（首页独有的战力显示：局部左上 ROI 优先，漏读时保留全屏复核）
+    "Flag_MainPage": {
+        "recognition": "Or",
+        "any_of": [
+            {"recognition": "OCR", "roi": [0, 0, 700, 140], "expected": "总战力"},
+            {"recognition": "OCR", "roi": [0, 0, 1280, 720], "expected": "总战力"}
+        ],
+        "action": "DoNothing"
+    },
+
+    // 左上返回箭头（仅在游戏处于前台时才点击，防止闪退到桌面误触应用分身等图标；限制 max_hit 避免阻塞 on_error 恢复）
+    "Common_Back": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "SafeBack",
+        "max_hit": 5
+    },
+
+    // 弹窗识别独立放在 popup.json，避免启动与各日常任务各写一份。
+
+    // ---------- 任务途中接管恢复（闪退 / 卡死 / 断线 / 被切走） ----------
+    // 各任务主循环节点的 on_error 指向这里：Agent 的 ResumeTask 会
+    // 拉起模拟器 → 拉起游戏 → 必要时重启 → 回主界面，再 next 回任务入口重跑。
+    "Resume_Quest": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Quest_Main"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Quest_Main"]
+    },
+
+    // 推关中途（已过 Quest_Round）发生卡死/断线重启后，直接回到 Quest_ToLevel 续推当前关，
+    // 避免重新走 Quest_Main → Quest_Round 触发 max_hit 耗尽死循环或浪费推关次数。
+    "Resume_QuestStage": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Quest_ToLevel"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Quest_ToLevel"]
+    },
+
+    "Resume_Sim": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Sim_Run"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Sim_Run"]
+    },
+
+    "Resume_Group": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Group_Task"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Group_Task"]
+    },
+
+    // 其余任务入口的兜底恢复：任何一环失败（断网 / 闪退 / 卡死 / 被切走）
+    // 都会先拉起模拟器 + 游戏、必要时重启、回主界面，然后重跑入口。
+    // 连续恢复 8 次仍失败时 ResumeTask 返回 False，任务安全结束，不会死循环。
+    "Resume_Dig": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Dig_Claim"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Dig_Claim"]
+    },
+
+    "Resume_Activity": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Activity_Do"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Activity_Do"]
+    },
+
+    "Resume_Enhance": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Enhance_Char"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Enhance_Char"]
+    },
+
+    "Resume_Rank": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Rank_Claim"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Rank_Claim"]
+    },
+
+    "Resume_Daily": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Daily_ClaimAll"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Daily_ClaimAll"]
+    },
+
+    "Resume_Exercise": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Exercise_Task"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Exercise_Task"]
+    },
+
+    "Resume_Date": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Date_Task"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Date_Task"]
+    },
+
+    "Resume_Maze": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeTask",
+        "custom_action_param": {"entry": "Maze_Task"},
+        "timeout": 260000,
+        "next": ["[JumpBack]Popup_Interrupt", "Maze_Task"]
+    },
+
+    // 启动阶段卡死 / 闪退的兜底：直接重启游戏进程，再重新走启动流程
+    "Recover_RestartApp": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ResumeLaunch",
+        "timeout": 190000,
+        "max_hit": 1,
+        "next": ["Launch_Main", "Launch_Login"]
+    }
+}

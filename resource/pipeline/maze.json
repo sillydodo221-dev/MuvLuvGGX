@@ -1,0 +1,60 @@
+{
+    // ============================================================
+    // 迷宫探索：入口指向 Agent 自定义动作，具体决策在 src/muv/maze.py 实现
+    // 参数（可由 interface.json 的 option 覆盖）：
+    //   loop          探索循环次数（-1 = 无限）
+    //   area          起始区域（难度），0 表示沿用当前选择
+    //   hp_threshold  血量阈值（%），有队员达到或低于该值时优先走休息路线
+    //   exchange      每日兑换材料 {"技能报告I": "勇猛", ...}
+    // ============================================================
+
+    // Device.ocr 与自检共用，匹配任意非空文本，具体关键词由调用方判断。
+    "_OCRScan": {
+        "recognition": "OCR",
+        "expected": ".+",
+        "roi": [0, 0, 1280, 720],
+        "threshold": 0.3,
+        "action": "DoNothing"
+    },
+
+    "Maze_Task": {
+        // 自循环：每进一次只推进一小段（Agent 里 TICK_BUDGET 秒），
+        // 框架在节点之间检查「停止」→ 前端点停止后最多一片就退出。
+        // 跑完时 Agent 将 next 改为 Task_ReturnHome，确认首页后收尾。
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "MazeRun",
+        "next": ["[JumpBack]Popup_Interrupt", "Maze_Task"],
+        "on_error": ["Resume_Maze"]
+    },
+
+    "Maze_Setting_Loop": {"action": "Custom", "custom_action": "TaskSettings"},
+    "Maze_Setting_Area": {"action": "Custom", "custom_action": "TaskSettings"},
+    "Maze_Setting_HP": {"action": "Custom", "custom_action": "TaskSettings"},
+
+    // 迷宫的一键配队：关卡准备页由 MazeRun 通过 context.run_task 触发，
+    // 类型由 interface 的「一键配队」下拉覆盖（默认=不点任何按钮）。
+    "Maze_Team": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "AutoTeam",
+        "custom_action_param": {
+            "type": "default"
+        },
+        "timeout": 60000
+    },
+
+    // 两个技能报告页签 × 六种属性的独立布尔标记节点（enabled 跨进程 100% 可靠，互不覆盖）。
+    "Maze_Exchange_Report1_勇猛": {"enabled": false},
+    "Maze_Exchange_Report1_聪慧": {"enabled": false},
+    "Maze_Exchange_Report1_害羞": {"enabled": false},
+    "Maze_Exchange_Report1_可爱": {"enabled": false},
+    "Maze_Exchange_Report1_逗趣": {"enabled": false},
+    "Maze_Exchange_Report1_机敏": {"enabled": false},
+    "Maze_Exchange_Report2_勇猛": {"enabled": false},
+    "Maze_Exchange_Report2_聪慧": {"enabled": false},
+    "Maze_Exchange_Report2_害羞": {"enabled": false},
+    "Maze_Exchange_Report2_可爱": {"enabled": false},
+    "Maze_Exchange_Report2_逗趣": {"enabled": false},
+    "Maze_Exchange_Report2_机敏": {"enabled": false}
+}

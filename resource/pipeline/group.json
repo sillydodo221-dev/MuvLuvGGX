@@ -1,0 +1,39 @@
+{
+    // 压制战：识别前半/后半作战页，调用勾选分支的独立配队，完成作战后检查活动奖励。
+    "Group_Task": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "RecoverHome",
+        "next": ["[JumpBack]Popup_Interrupt", "Group_Check"],
+        "timeout": 20000,
+        "on_error": ["Resume_Group"]
+    },
+    "Group_Check": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "GroupCheck",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome"],
+        "timeout": 480000,
+        "on_error": ["Resume_Group"]
+    },
+
+    // 独立标记由前端选项覆盖，仅供 Agent 读取。
+    "Group_Branch_first": {"enabled": false},
+    "Group_Branch_challenge": {"enabled": false},
+    "Group_Branch_rescue": {"enabled": false},
+    "Group_Team_first": {"enabled": false},
+    "Group_Team_challenge": {"enabled": false},
+    "Group_Team_rescue": {"enabled": false},
+    "Group_Difficulty_EASY": {"enabled": false},
+    "Group_Difficulty_NORMAL": {"enabled": false},
+    "Group_Difficulty_HARD": {"enabled": false},
+    "Group_Team_first_power": {"enabled": false},
+    "Group_Team_first_defense": {"enabled": false},
+    "Group_Team_first_balance": {"enabled": false},
+    "Group_Team_challenge_power": {"enabled": false},
+    "Group_Team_challenge_defense": {"enabled": false},
+    "Group_Team_challenge_balance": {"enabled": false},
+    "Group_Team_rescue_power": {"enabled": false},
+    "Group_Team_rescue_defense": {"enabled": false},
+    "Group_Team_rescue_balance": {"enabled": false}
+}

@@ -1,0 +1,1336 @@
+--- a/Directory.Build.props
++++ b/Directory.Build.props
+@@ -1,9 +1 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <ItemGroup>
+-    <PackageReference Include="Packaging.Targets">
+-      <Version>0.1.232-*</Version>
+-      <PrivateAssets>all</PrivateAssets>
+-    </PackageReference>
+-  </ItemGroup>
+-</Project>
++<Project />
+--- a/MFAAvalonia.Desktop/MFAAvalonia.Desktop.csproj
++++ b/MFAAvalonia.Desktop/MFAAvalonia.Desktop.csproj
+@@ -20,7 +20,8 @@
+         <OutputPath>../bin/$(Platform)/$(Configuration)/</OutputPath>
+         <IntermediateOutputPath>obj/$(Platform)/$(Configuration)/$(TargetFramework)/</IntermediateOutputPath>
+         <PublishReadyToRun>false</PublishReadyToRun>
+-        <PublishSingleFile>false</PublishSingleFile>
++        <PublishSingleFile>true</PublishSingleFile>
++        <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+         <PublishTrimmed>false</PublishTrimmed>
+         <SelfContained>false</SelfContained>
+@@ -44,7 +45,6 @@
+     <ItemGroup>
+         <PackageReference Include="Avalonia.Desktop" Version="11.3.12"/>
+         <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.12"/>
+-        <PackageReference Include="nulastudio.NetBeauty" Version="2.1.5" />
+     </ItemGroup>
+ 
+     <ItemGroup>
+@@ -111,4 +111,11 @@
+ 
+         <Delete Files="@(PdbFilesToDelete);@(XmlFilesToDelete);@(RuntimeConfigFilesToDelete)" ContinueOnError="true"/>
+     </Target>
++    <Target Name="KeepSharedMaaRuntime" BeforeTargets="_ComputeFilesToBundle">
++        <ItemGroup>
++            <ResolvedFileToPublish Update="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes')) Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('plugins'))">
++                <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
++            </ResolvedFileToPublish>
++        </ItemGroup>
++    </Target>
+ </Project>
+--- a/MFAAvalonia/Assets/Localization/Strings.en-US.resx
++++ b/MFAAvalonia/Assets/Localization/Strings.en-US.resx
+@@ -1698,7 +1698,7 @@
+             <value>Task: {0}</value>
+         </data>
+     <data name="LiveViewRefreshRate" xml:space="preserve">
+-        <value>Live View Max Refresh Rate (FPS)</value>
++        <value>Capture limit (FPS)</value>
+     </data>
+     <data name="PlayCoverAddress" xml:space="preserve">
+         <value>Address</value>
+@@ -2326,4 +2326,19 @@
+   <data name="ExportLogSplitArchive" xml:space="preserve">
+       <value>Export log as split archive</value>
+   </data>
++    <data name="MuvSystem" xml:space="preserve"><value>System</value></data>
++    <data name="MuvRateHint" xml:space="preserve"><value>Applies to preview and script captures. Actual speed depends on the device and capture method.</value></data>
++    <data name="MuvCheck" xml:space="preserve"><value>Check GitHub releases at startup</value></data>
++    <data name="MuvAuto" xml:space="preserve"><value>Download automatically and install on exit</value></data>
++    <data name="MuvUpdateHint" xml:space="preserve"><value>Only verified Windows releases are installed. Settings are preserved. Exit the tray app before reopening.</value></data>
++    <data name="MuvManual" xml:space="preserve"><value>Check for updates</value></data>
++    <data name="MuvDownload" xml:space="preserve"><value>Download and install on exit</value></data>
++    <data name="MuvAvailable" xml:space="preserve"><value>New version available</value></data>
++    <data name="MuvReady" xml:space="preserve"><value>Verified. Exit the app to install</value></data>
++    <data name="MuvInstalled" xml:space="preserve"><value>Updated to</value></data>
++    <data name="MuvEmpty" xml:space="preserve"><value>Connected to GitHub. No stable release yet</value></data>
++    <data name="MuvCurrent" xml:space="preserve"><value>Up to date for this channel</value></data>
++    <data name="MuvFailed" xml:space="preserve"><value>Update failed. See the log</value></data>
++    <data name="MuvChecking" xml:space="preserve"><value>Connecting to GitHub…</value></data>
++    <data name="MuvBeta" xml:space="preserve"><value>Include pre-releases</value></data>
+ </root>
+--- a/MFAAvalonia/Assets/Localization/Strings.ja-JP.resx
++++ b/MFAAvalonia/Assets/Localization/Strings.ja-JP.resx
+@@ -1924,7 +1924,7 @@
+         <value>ランニング</value>
+     </data>
+   <data name="LiveViewRefreshRate" xml:space="preserve">
+-        <value>ライブビューの最大リフレッシュ レート (FPS)</value>
++        <value>キャプチャ上限 (FPS)</value>
+     </data>
+   <data name="PlayCoverAddress" xml:space="preserve">
+         <value>住所</value>
+@@ -2321,4 +2321,19 @@
+   <data name="ExportLogSplitArchive" xml:space="preserve">
+     <value>ログを分割アーカイブとしてエクスポート</value>
+   </data>
++    <data name="MuvSystem" xml:space="preserve"><value>システム設定</value></data>
++    <data name="MuvRateHint" xml:space="preserve"><value>プレビューとスクリプトの撮影に適用します。実際の速度は端末と撮影方式によって異なります。</value></data>
++    <data name="MuvCheck" xml:space="preserve"><value>起動時に GitHub の更新を確認</value></data>
++    <data name="MuvAuto" xml:space="preserve"><value>自動ダウンロードして終了時にインストール</value></data>
++    <data name="MuvUpdateHint" xml:space="preserve"><value>SHA-256 確認済みの Windows 版のみをインストールします。設定を保持します。トレイからも終了してください。</value></data>
++    <data name="MuvManual" xml:space="preserve"><value>更新を確認</value></data>
++    <data name="MuvDownload" xml:space="preserve"><value>ダウンロードして終了時に更新</value></data>
++    <data name="MuvAvailable" xml:space="preserve"><value>新しいバージョンがあります</value></data>
++    <data name="MuvReady" xml:space="preserve"><value>検証完了。終了後にインストールします</value></data>
++    <data name="MuvInstalled" xml:space="preserve"><value>更新しました</value></data>
++    <data name="MuvEmpty" xml:space="preserve"><value>GitHub 接続済み。正式版は未公開です</value></data>
++    <data name="MuvCurrent" xml:space="preserve"><value>このチャンネルの最新版です</value></data>
++    <data name="MuvFailed" xml:space="preserve"><value>更新に失敗しました。ログを確認してください</value></data>
++    <data name="MuvChecking" xml:space="preserve"><value>GitHub に接続中…</value></data>
++    <data name="MuvBeta" xml:space="preserve"><value>テスト版も受け取る</value></data>
+ </root>
+--- a/MFAAvalonia/Assets/Localization/Strings.ko-KR.resx
++++ b/MFAAvalonia/Assets/Localization/Strings.ko-KR.resx
+@@ -1654,7 +1654,7 @@
+             <value>작업: {0}</value>
+         </data>
+     <data name="LiveViewRefreshRate" xml:space="preserve">
+-        <value>실시간 화면 최대 새로 고침 빈도 (FPS)</value>
++        <value>화면 캡처 상한 (FPS)</value>
+     </data>
+     <data name="PlayCoverAddress" xml:space="preserve">
+         <value>주소</value>
+@@ -2282,4 +2282,19 @@
+   <data name="ExportLogSplitArchive" xml:space="preserve">
+       <value>로그를 분할 아카이브로 내보내기</value>
+   </data>
++    <data name="MuvSystem" xml:space="preserve"><value>시스템 설정</value></data>
++    <data name="MuvRateHint" xml:space="preserve"><value>미리보기와 스크립트 캡처에 적용됩니다. 실제 속도는 기기와 캡처 방식에 따라 달라집니다.</value></data>
++    <data name="MuvCheck" xml:space="preserve"><value>시작 시 GitHub 업데이트 확인</value></data>
++    <data name="MuvAuto" xml:space="preserve"><value>자동 다운로드 후 종료 시 설치</value></data>
++    <data name="MuvUpdateHint" xml:space="preserve"><value>SHA-256 검증을 통과한 Windows 버전만 설치합니다. 설정이 유지됩니다. 트레이에서도 종료한 후 다시 여세요.</value></data>
++    <data name="MuvManual" xml:space="preserve"><value>업데이트 확인</value></data>
++    <data name="MuvDownload" xml:space="preserve"><value>다운로드 후 종료 시 설치</value></data>
++    <data name="MuvAvailable" xml:space="preserve"><value>새 버전 사용 가능</value></data>
++    <data name="MuvReady" xml:space="preserve"><value>검증 완료. 종료 후 설치합니다</value></data>
++    <data name="MuvInstalled" xml:space="preserve"><value>업데이트 완료</value></data>
++    <data name="MuvEmpty" xml:space="preserve"><value>GitHub 연결됨. 아직 정식 버전이 없습니다</value></data>
++    <data name="MuvCurrent" xml:space="preserve"><value>현재 채널의 최신 버전입니다</value></data>
++    <data name="MuvFailed" xml:space="preserve"><value>업데이트 실패. 로그를 확인하세요</value></data>
++    <data name="MuvChecking" xml:space="preserve"><value>GitHub 연결 중…</value></data>
++    <data name="MuvBeta" xml:space="preserve"><value>테스트 버전 포함</value></data>
+ </root>
+--- a/MFAAvalonia/Assets/Localization/Strings.resx
++++ b/MFAAvalonia/Assets/Localization/Strings.resx
+@@ -1708,7 +1708,7 @@
+             <value>任务: {0}</value>
+         </data>
+     <data name="LiveViewRefreshRate" xml:space="preserve">
+-        <value>实时视图最高刷新率 (FPS)</value>
++        <value>实时截图帧率上限 (FPS)</value>
+     </data>
+     <data name="PlayCoverAddress" xml:space="preserve">
+         <value>地址</value>
+@@ -2336,4 +2336,19 @@
+   <data name="ExportLogSplitArchive" xml:space="preserve">
+       <value>日志导出分卷</value>
+   </data>
++    <data name="MuvSystem" xml:space="preserve"><value>跟随系统</value></data>
++    <data name="MuvRateHint" xml:space="preserve"><value>控制实时预览和脚本主动截图。实际速度取决于设备和截图方式。</value></data>
++    <data name="MuvCheck" xml:space="preserve"><value>启动时检查 GitHub 更新</value></data>
++    <data name="MuvAuto" xml:space="preserve"><value>自动下载，退出助手后安装</value></data>
++    <data name="MuvUpdateHint" xml:space="preserve"><value>仅安装通过 SHA-256 校验的 Windows 完整包。保留设置。请完全退出（含托盘）再重新打开。</value></data>
++    <data name="MuvManual" xml:space="preserve"><value>检查更新</value></data>
++    <data name="MuvDownload" xml:space="preserve"><value>下载并在退出后安装</value></data>
++    <data name="MuvAvailable" xml:space="preserve"><value>发现新版本</value></data>
++    <data name="MuvReady" xml:space="preserve"><value>校验通过，完全退出后自动安装</value></data>
++    <data name="MuvInstalled" xml:space="preserve"><value>已更新至</value></data>
++    <data name="MuvEmpty" xml:space="preserve"><value>GitHub 已连接，暂无正式版</value></data>
++    <data name="MuvCurrent" xml:space="preserve"><value>当前渠道已是最新版</value></data>
++    <data name="MuvFailed" xml:space="preserve"><value>更新失败，请查看更新日志</value></data>
++    <data name="MuvChecking" xml:space="preserve"><value>正在连接 GitHub…</value></data>
++    <data name="MuvBeta" xml:space="preserve"><value>接收内测版（预发布版）</value></data>
+ </root>
+--- a/MFAAvalonia/Assets/Localization/Strings.zh-Hant.resx
++++ b/MFAAvalonia/Assets/Localization/Strings.zh-Hant.resx
+@@ -1692,7 +1692,7 @@
+         <value>即時畫面已連接但無法取得畫面 ({0}), {1}</value>
+     </data>
+     <data name="LiveViewRefreshRate" xml:space="preserve">
+-        <value>即時視圖最大刷新率 (FPS)</value>
++        <value>即時截圖幀率上限 (FPS)</value>
+     </data>
+     <data name="PlayCoverAddress" xml:space="preserve">
+         <value>位址</value>
+@@ -2316,4 +2316,19 @@
+       <value>日誌導出分卷</value>
+   </data>
+  
++    <data name="MuvSystem" xml:space="preserve"><value>跟隨系統</value></data>
++    <data name="MuvRateHint" xml:space="preserve"><value>控制即時預覽和腳本主動截圖。實際速度取決於裝置和截圖方式。</value></data>
++    <data name="MuvCheck" xml:space="preserve"><value>啟動時檢查 GitHub 更新</value></data>
++    <data name="MuvAuto" xml:space="preserve"><value>自動下載，結束程式後安裝</value></data>
++    <data name="MuvUpdateHint" xml:space="preserve"><value>僅安裝通過 SHA-256 驗證的 Windows 完整版。保留設定。請完全結束程式後再開啟。</value></data>
++    <data name="MuvManual" xml:space="preserve"><value>檢查更新</value></data>
++    <data name="MuvDownload" xml:space="preserve"><value>下載並在結束後安裝</value></data>
++    <data name="MuvAvailable" xml:space="preserve"><value>發現新版本</value></data>
++    <data name="MuvReady" xml:space="preserve"><value>驗證通過，結束後自動安裝</value></data>
++    <data name="MuvInstalled" xml:space="preserve"><value>已更新至</value></data>
++    <data name="MuvEmpty" xml:space="preserve"><value>GitHub 已連線，暫無正式版</value></data>
++    <data name="MuvCurrent" xml:space="preserve"><value>目前頻道已是最新版</value></data>
++    <data name="MuvFailed" xml:space="preserve"><value>更新失敗，請查看記錄</value></data>
++    <data name="MuvChecking" xml:space="preserve"><value>正在連線 GitHub…</value></data>
++    <data name="MuvBeta" xml:space="preserve"><value>接收內測版（預發佈版）</value></data>
+ </root>
+--- a/MFAAvalonia/Extensions/MaaFW/AgentHelper.cs
++++ b/MFAAvalonia/Extensions/MaaFW/AgentHelper.cs
+@@ -286,6 +286,7 @@
+         };
+ 
+         startInfo.Environment["MFA_INSTANCE_ID"] = processor.InstanceId;
++        startInfo.Environment["MUV_CAPTURE_FPS"] = (processor.ViewModel?.LiveViewRefreshRate ?? 30).ToString(System.Globalization.CultureInfo.InvariantCulture);
+         startInfo.Environment["MFA_INSTANCE_NAME"] =
+             MaaProcessorManager.Instance.GetInstanceName(processor.InstanceId) ?? string.Empty;
+         ApplyChildProcessEncodingEnvironmentVariables(startInfo, isPythonProcess);
+--- a/MFAAvalonia/Extensions/MaaFW/MaaInterface.cs
++++ b/MFAAvalonia/Extensions/MaaFW/MaaInterface.cs
+@@ -175,7 +175,7 @@
+ 
+         /// <summary>获取显示名称（优先 Label，否则 Name）</summary>
+         [JsonIgnore]
+-        public string DisplayName => Label ?? Name ?? string.Empty;
++        public string DisplayName => LanguageHelper.GetLocalizedDisplayName(Label, Name);
+     }
+ 
+     /// <summary>
+@@ -264,7 +264,7 @@
+ 
+         /// <summary>获取显示名称（优先 Label，否则 Name）</summary>
+         [JsonIgnore]
+-        public string DisplayName => Label ?? Name ?? string.Empty;
++        public string DisplayName => LanguageHelper.GetLocalizedDisplayName(Label, Name);
+ 
+         /// <summary>获取配置项类型（默认为 select）</summary>
+         [JsonIgnore]
+@@ -306,6 +306,7 @@
+ 
+         private void OnLanguageChangedForIcon(object? sender, LanguageHelper.LanguageEventArgs e)
+         {
++            OnPropertyChanged(nameof(DisplayName));
+             UpdateIcon();
+         }
+ 
+@@ -875,7 +876,7 @@
+ 
+         /// <summary>获取显示名称（优先 Label，否则 Name）</summary>
+         [JsonIgnore]
+-        public string DisplayName => Label ?? Name ?? string.Empty;
++        public string DisplayName => LanguageHelper.GetLocalizedDisplayName(Label, Name);
+ 
+         /// <summary>解析后的图标路径（用于 UI 绑定）</summary>
+         [ObservableProperty] [JsonIgnore] private string? _resolvedIcon;
+@@ -894,6 +895,7 @@
+ 
+         private void OnLanguageChangedForIcon(object? sender, LanguageHelper.LanguageEventArgs e)
+         {
++            OnPropertyChanged(nameof(DisplayName));
+             UpdateIcon();
+         }
+ 
+--- a/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs
++++ b/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs
+@@ -1379,8 +1379,9 @@
+     /// </summary>
+     /// <returns>null 表示控制器不可用或截图任务器已切换；Succeeded 表示已提交或仍有正常在途截图；
+     /// Failed/Invalid 表示上一帧截图失败（与 PostScreencap 的失败语义一致）。</returns>
+-    public MaaJobStatus? PostScreencapPipelined()
+-    {
++    public MaaJobStatus? PostScreencapPipelined(out bool frameReady)
++    {
++        frameReady = false;
+         var screenshotTaskerGeneration = Volatile.Read(ref _screenshotTaskerGeneration);
+         var controller = GetScreenshotController(false);
+         if (controller == null)
+@@ -1441,6 +1442,7 @@
+                 {
+                     return status;
+                 }
++                frameReady = status == MaaJobStatus.Succeeded;
+             }
+ 
+             try
+--- a/MFAAvalonia/Helper/Instances.cs
++++ b/MFAAvalonia/Helper/Instances.cs
+@@ -522,7 +522,7 @@
+                     theme.ChangeBaseTheme(gui.BaseTheme);
+                     theme.ChangeColorTheme(gui.CurrentColorTheme);
+ 
+-                    var language = LanguageHelper.CurrentLanguage;
++                    var language = LanguageHelper.Preference;
+                     gui.CurrentLanguage = language;
+                     LanguageHelper.ChangeLanguage(language);
+                 }
+@@ -678,7 +678,8 @@
+                     version.GitHubToken = SimpleEncryptionHelper.Decrypt(ConfigurationManager.Current.GetValue(ConfigurationKeys.GitHubToken, string.Empty));
+                     version.CdkPassword = SimpleEncryptionHelper.Decrypt(ConfigurationManager.Current.GetValue(ConfigurationKeys.DownloadCDK, string.Empty));
+                     version.EnableCheckVersion = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableCheckVersion, true);
+-                    version.EnableAutoUpdateResource = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableAutoUpdateResource, false);
++                    version.EnableAutoUpdateResource = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableAutoUpdateResource, true);
++                    version.MuvIncludePrerelease = ConfigurationManager.Current.GetValue("MuvIncludePrerelease", true);
+                     version.EnableAutoUpdateMFA = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableAutoUpdateMFA, false);
+                     version.ProxyAddress = ConfigurationManager.Current.GetValue(ConfigurationKeys.ProxyAddress, string.Empty);
+                     version.ProxyType = ConfigurationManager.Current.GetValue(ConfigurationKeys.ProxyType, VersionUpdateSettingsUserControlModel.UpdateProxyType.Http, VersionUpdateSettingsUserControlModel.UpdateProxyType.Http,
+--- a/MFAAvalonia/Helper/LangKeys.cs
++++ b/MFAAvalonia/Helper/LangKeys.cs
+@@ -10,6 +10,21 @@
+ 
+ public static class LangKeys
+ {
++    public const string MuvBeta = "MuvBeta";
++    public const string MuvCheck = "MuvCheck";
++    public const string MuvAuto = "MuvAuto";
++    public const string MuvUpdateHint = "MuvUpdateHint";
++    public const string MuvManual = "MuvManual";
++    public const string MuvDownload = "MuvDownload";
++    public const string MuvAvailable = "MuvAvailable";
++    public const string MuvReady = "MuvReady";
++    public const string MuvInstalled = "MuvInstalled";
++    public const string MuvEmpty = "MuvEmpty";
++    public const string MuvCurrent = "MuvCurrent";
++    public const string MuvFailed = "MuvFailed";
++    public const string MuvChecking = "MuvChecking";
++    public static readonly string MuvSystem = "MuvSystem";
++    public static readonly string MuvRateHint = "MuvRateHint";
+ 	public static readonly string RestoreInputResourceDefault = "RestoreInputResourceDefault";
+ 	public static readonly string RestoreGroupResourceDefaults = "RestoreGroupResourceDefaults";
+ 	public static readonly string RestoreResourceDefaultsConfirmation = "RestoreResourceDefaultsConfirmation";
+--- a/MFAAvalonia/Helper/LanguageHelper.cs
++++ b/MFAAvalonia/Helper/LanguageHelper.cs
+@@ -19,6 +19,7 @@
+     private static readonly string[] SupportedLanguageKeys = ["zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR"];
+     private static readonly Dictionary<object, string> LegacyLanguageMappings = new()
+     {
++        ["system"] = "system",
+         ["zh-CN"] = "zh-CN",
+         ["zh-Hant"] = "zh-Hant",
+         ["en-US"] = "en-US",
+@@ -52,21 +53,17 @@
+         return SupportedLanguages.FirstOrDefault(lang => lang.Key == key, SupportedLanguages[0]);
+     }
+ 
+-    public static void ChangeLanguage(SupportedLanguage language)
+-    {
+-        // 设置应用程序的文化
+-        I18nManager.Instance.Culture = Cultures.TryGetValue(language.Key, out var culture)
+-            ? culture
+-            : Cultures[language.Key] = new CultureInfo(language.Key);
+-        _currentLanguage = language.Key;
+-        CultureInfo.CurrentCulture = I18nManager.Instance.Culture ?? CultureInfo.InvariantCulture;
+-        CultureInfo.CurrentUICulture = I18nManager.Instance.Culture ?? CultureInfo.InvariantCulture;
+-        SukiTheme.GetInstance().Locale = I18nManager.Instance.Culture;
+-        LanguageChanged?.Invoke(null, new LanguageEventArgs(language));
+-    }
++    private static readonly string SystemLanguage = CultureInfo.CurrentUICulture.Name;
++    public static string Preference { get; private set; } = LoadConfiguredLanguage();
++    private static string Resolve(string key) =>
++        NormalizeLangCode(key == "system" ? SystemLanguage : key) ?? "en-US";
++
++    public static void ChangeLanguage(SupportedLanguage language) => ChangeLanguage(language.Key);
+ 
+     public static void ChangeLanguage(string language)
+     {
++        Preference = language;
++        language = Resolve(language);
+         I18nManager.Instance.Culture = Cultures.TryGetValue(language, out var culture)
+             ? culture
+             : Cultures[language] = new CultureInfo(language);
+@@ -79,13 +76,13 @@
+ 
+     // 存储语言的字典
+     private static readonly Dictionary<string, Dictionary<string, string>> Langs = new();
+-    private static string _currentLanguage = LoadConfiguredLanguage();
++    private static string _currentLanguage = Resolve(Preference);
+     public static string CurrentLanguage => _currentLanguage;
+     public static void Initialize()
+     {
+         LoggerHelper.Info("开始初始化语言管理器。");
+         var plugin = new MFAResxLangPlugin();
+-        var configuredLanguage = LoadConfiguredLanguage();
++        var configuredLanguage = Resolve(Preference);
+         var defaultCulture = Cultures.TryGetValue(configuredLanguage, out var configuredCulture)
+             ? configuredCulture
+             : Cultures[configuredLanguage] = new CultureInfo(configuredLanguage);
+@@ -98,8 +95,7 @@
+         {
+             plugin.Load(defaultCulture);
+         }
+-        PersistNormalizedCurrentLanguage();
+-        ChangeLanguage(_currentLanguage);
++        ChangeLanguage(Preference);
+         LoadLanguages();
+     }
+ 
+@@ -107,17 +103,8 @@
+     {
+         return ConfigurationManager.Current.GetValue(
+             ConfigurationKeys.CurrentLanguage,
+-            SupportedLanguages[0].Key,
++            "system",
+             LegacyLanguageMappings);
+-    }
+-
+-    private static void PersistNormalizedCurrentLanguage()
+-    {
+-        var configuredLanguage = LoadConfiguredLanguage();
+-        _currentLanguage = SupportedLanguageKeys.Contains(configuredLanguage)
+-            ? configuredLanguage
+-            : SupportedLanguages[0].Key;
+-        ConfigurationManager.Current.SetValue(ConfigurationKeys.CurrentLanguage, _currentLanguage);
+     }
+ 
+     private static void LoadLanguages()
+@@ -274,7 +261,7 @@
+             }
+             return localized;
+         }
+-        return displayName;
++        return GetLocalizedString(displayName);
+     }
+     
+     /// <summary>
+--- a/MFAAvalonia/Helper/OptionValues.cs
++++ b/MFAAvalonia/Helper/OptionValues.cs
+@@ -26,6 +26,12 @@
+         {
+             error = LangKeys.OptionCaseDefinitionInvalid;
+             return false;
++        }
++
++        if (selection?.Name is "每日兑换·磁盘（未开放）" or "每日兑换·单元（未开放）")
++        {
++            index = 0;
++            return true;
+         }
+ 
+         if (selection?.SelectedCase is { } savedName)
+--- a/MFAAvalonia/Helper/TaskOptionGenerator.cs
++++ b/MFAAvalonia/Helper/TaskOptionGenerator.cs
+@@ -216,7 +216,58 @@
+ 
+         Control control;
+ 
+-        if (interfaceOption.IsHotkey)
++        if (option.Name is "每日兑换·磁盘（未开放）" or "每日兑换·单元（未开放）")
++        {
++            var row = new Grid { Margin = OptionRowMargin, ColumnDefinitions = new ColumnDefinitions("*,Auto") };
++            var caption = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
++            caption.Bind(TextBlock.TextProperty, new ResourceBindingWithFallback(interfaceOption.Label, option.Name));
++            var hint = new TextBlock { Margin = new Thickness(12,8), Opacity = 0.65, VerticalAlignment = VerticalAlignment.Center };
++            hint.Bind(TextBlock.TextProperty, new ResourceBindingWithFallback("不兑换（跳过）", "不兑换（跳过）"));
++            Grid.SetColumn(hint, 1);
++            row.Children.Add(caption);
++            row.Children.Add(hint);
++            control = row;
++        }
++        else if (source.InterfaceItem?.Entry == "Quest_Main" && option.Name == "推关次数"
++            && interfaceOption.Cases is { Count: > 0 } stages)
++        {
++            var box = new StackPanel { Margin = OptionRowMargin, Spacing = 6 };
++            box.Children.Add(CreateLabelPanel(option.Name, option.Name, interfaceOption.Description, interfaceOption.Document));
++            var choices = new WrapPanel();
++            var group = Guid.NewGuid().ToString();
++            var valid = OptionSelection.Evaluate(interfaceOption, option, out var selected);
++            var status = CreateSelectionStatus(option);
++            for (int i = 0; i < stages.Count; ++i)
++            {
++                int index = i;
++                var text = new TextBlock();
++                text.Bind(TextBlock.TextProperty, new ResourceBindingWithFallback(stages[i].Name, stages[i].Name));
++                var choice = new RadioButton
++                {
++                    GroupName = group, Content = text, IsChecked = valid && selected == index,
++                    Tag = stages[i].Name, Margin = new Thickness(0, 2, 16, 2)
++                };
++                BindIdleEnabled(choice);
++                choice.Click += (_, _) =>
++                {
++                    if (!CanEditOptions || !OptionSelection.SelectIndex(interfaceOption, option, index))
++                    {
++                        var ok = OptionSelection.Evaluate(interfaceOption, option, out var previous);
++                        foreach (var item in choices.Children.OfType<RadioButton>())
++                            item.IsChecked = ok && Equals(item.Tag, stages[previous].Name);
++                        return;
++                    }
++                    status.IsVisible = false;
++                    saveConfigurationAction();
++                    LoggerHelper.Info($"Quest_Main selected_case={option.SelectedCase}");
++                };
++                choices.Children.Add(choice);
++            }
++            box.Children.Add(choices);
++            box.Children.Add(status);
++            control = box;
++        }
++        else if (interfaceOption.IsHotkey)
+         {
+             control = CreateHotkeyControl(option, interfaceOption);
+         }
+--- a/MFAAvalonia/Helper/VersionChecker.cs
++++ b/MFAAvalonia/Helper/VersionChecker.cs
+@@ -359,59 +359,77 @@
+         }
+     }
+ 
+-    public static async Task CheckAsync(bool isStartup = false)
+-    {
+-        await CheckExecutionLock.WaitAsync();
++    private static bool MuvPending;
++    public static Task CheckAsync(bool isStartup = false)
++    {
++        if (isStartup && !ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableCheckVersion, true))
++            return Task.CompletedTask;
++        var install = isStartup && ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableAutoUpdateResource, true);
++        if (!isStartup) return CheckMuvAsync(false, false);
++        // Do not delay the task queue for a network request.
++        _ = CheckMuvAsync(install, true);
++        return Task.CompletedTask;
++    }
++
++    private static void MuvNotice(string key, string value = "")
++    {
++        DispatcherHelper.PostOnMainThread(() => ToastHelper.Info(key.ToLocalization(), value, 6500));
++    }
++
++    public static async Task CheckMuvAsync(bool install, bool startup)
++    {
++        if (!await CheckExecutionLock.WaitAsync(0))
++        {
++            if (!startup) MuvNotice(LangKeys.MuvChecking);
++            return;
++        }
+         try
+         {
+-            var config = new
+-            {
+-                AutoUpdateResource = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableAutoUpdateResource, false),
+-                CheckVersion = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableCheckVersion, true),
++            if (MuvPending) { MuvNotice(LangKeys.MuvReady); return; }
++            if (!startup) MuvNotice(LangKeys.MuvChecking);
++            var root = AppContext.BaseDirectory;
++            var info = new ProcessStartInfo(Path.Combine(root, "python", "python.exe"))
++            {
++                WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
++                RedirectStandardOutput = true, RedirectStandardError = true,
++                StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
+             };
+-            var resourceVersion = GetResourceVersion();
+-
+-            if ((!config.AutoUpdateResource && !config.CheckVersion)
+-                || resourceVersion.Contains("debug", StringComparison.OrdinalIgnoreCase))
+-            {
+-                LoggerHelper.Info("已按更新设置或调试资源版本跳过启动更新检测。");
+-                return;
+-            }
+-
+-            AddCDKCheckTask();
+-
+-            if (config.AutoUpdateResource)
+-            {
+-                AddResourceUpdateTask();
+-            }
+-            else if (config.CheckVersion)
+-            {
+-                AddResourceCheckTask(notifyWhenUpToDate: !isStartup, notifyOnError: !isStartup);
+-            }
+-
+-        // if (config.AutoUpdateMFA)
+-        // {
+-        //     AddMFAUpdateTask();
+-        // }
+-        // else if (config.CheckVersion)
+-        // {
+-        //     AddMFACheckTask();
+-        // }
+-
+-            await TaskManager.RunTaskAsync(async () => await ExecuteTasksAsync(),
+-                () => ToastNotification.Show("自动更新时发生错误！"), isStartup ? "启动更新检测" : "更新检测");
+-        }
+-        finally
+-        {
+-            CheckExecutionLock.Release();
+-        }
++            foreach (var arg in new[]{"-B", "-u", "-X", "utf8", Path.Combine(root,"tools","portable_update.py"),
++                                      install ? "install" : "check", Environment.ProcessId.ToString(),
++                                      ConfigurationManager.Current.GetValue("MuvIncludePrerelease", true) ? "beta" : "stable"})
++                info.ArgumentList.Add(arg);
++            using var child = Process.Start(info) ?? throw new IOException("Update client unavailable");
++            var stderr = child.StandardError.ReadToEndAsync();
++            while (await child.StandardOutput.ReadLineAsync() is { } line)
++            {
++                LoggerHelper.Info("Muv GitHub: " + line);
++                var fields = line.Split(' ', 2);
++                var value = fields.Length > 1 ? fields[1] : "";
++                switch (fields[0])
++                {
++                    case "empty": if (!startup) MuvNotice(LangKeys.MuvEmpty); break;
++                    case "current": if (!startup) MuvNotice(LangKeys.MuvCurrent, value); break;
++                    case "available": MuvNotice(LangKeys.MuvAvailable, value); break;
++                    case "ready": MuvPending = true; MuvNotice(LangKeys.MuvReady, value); break;
++                    case "installed": MuvNotice(LangKeys.MuvInstalled, value); break;
++                    case "failed": MuvNotice(LangKeys.MuvFailed); break;
++                }
++            }
++            await child.WaitForExitAsync();
++            if (child.ExitCode != 0) throw new IOException(await stderr);
++        }
++        catch (Exception ex)
++        {
++            LoggerHelper.Warning("Muv GitHub: " + ex.Message);
++            if (!startup || install && ex.Message.Contains("SHA-256")) MuvNotice(LangKeys.MuvFailed);
++        }
++        finally { CheckExecutionLock.Release(); }
+     }
+ 
+     public static void CheckCDKAsync() => TaskManager.RunTaskAsync(() => CheckForCDK(Instances.VersionUpdateSettingsUserControlModel.DownloadSourceIndex == 0), name: "查询CDK剩余时间");
+     public static void CheckMFAVersionAsync() => TaskManager.RunTaskAsync(async () => await CheckForMFAUpdatesAsync(Instances.VersionUpdateSettingsUserControlModel.DownloadSourceIndex == 0), name: "检测MFA版本");
+-    public static void CheckResourceVersionAsync() => TaskManager.RunTaskAsync(async () => await CheckForResourceUpdatesAsync(Instances.VersionUpdateSettingsUserControlModel.DownloadSourceIndex == 0), name: "检测资源版本");
+-    public static void UpdateResourceAsync(string
+-        currentVersion = "") => TaskManager.RunTaskAsync(() => UpdateResource(Instances.VersionUpdateSettingsUserControlModel.DownloadSourceIndex == 0, currentVersion: currentVersion), name: "更新资源");
++    public static void CheckResourceVersionAsync() => _ = CheckMuvAsync(false, false);
++    public static void UpdateResourceAsync(string currentVersion = "") => _ = CheckMuvAsync(true, false);
+     public static void UpdateResourceFromLocalPackageAsync(string packagePath, string currentVersion = "") =>
+         TaskManager.RunTaskAsync(
+             () => Task.Run(() => UpdateResourceFromLocalPackageCoreAsync(packagePath, currentVersion)),
+--- a/MFAAvalonia/MFAAvalonia.csproj
++++ b/MFAAvalonia/MFAAvalonia.csproj
+@@ -35,11 +35,11 @@
+     <!-- Version -->
+     <PropertyGroup>
+         <ApplicationRevision>0</ApplicationRevision>
+-        <ApplicationVersion>2.14.0.0</ApplicationVersion>
+-        <Version>2.14.0</Version>
+-        <FileVersion>2.14.0.0</FileVersion>
+-        <AssemblyVersion>2.14.0.0</AssemblyVersion>
+-        <InformationalVersion>2.14.0</InformationalVersion>
++        <ApplicationVersion>2.16.6.0</ApplicationVersion>
++        <Version>2.16.6</Version>
++        <FileVersion>2.16.6.0</FileVersion>
++        <AssemblyVersion>2.16.6.0</AssemblyVersion>
++        <InformationalVersion>2.16.6</InformationalVersion>
+     </PropertyGroup>
+ 
+     <ItemGroup>
+--- a/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs
++++ b/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs
+@@ -3496,7 +3496,7 @@
+                 // 随后读取最近完成的一帧进行显示。相比原来的同步 Screencap().Wait()，
+                 // 定时器不再被截图耗时阻塞，实际刷新率可真正由 LiveViewRefreshRate 决定。
+                 // 返回值为上一帧的失败终态（Failed/Invalid）时走既有恢复逻辑（连续失败达阈值才重建/断开）。
+-                var status = Processor.PostScreencapPipelined();
++                var status = Processor.PostScreencapPipelined(out var frameReady);
+                 if (status is MaaJobStatus.Failed or MaaJobStatus.Invalid)
+                 {
+                     if (Processor.HandleScreencapStatus(status.Value))
+@@ -3520,6 +3520,8 @@
+                     return;
+                 }
+ 
++                if (!frameReady) return;
++                Processor.HandleScreencapStatus(MaaJobStatus.Succeeded);
+                 var buffer = Processor.GetLiveViewBuffer(false);
+                 if (buffer == null)
+                 {
+@@ -3578,7 +3580,7 @@
+ 
+     partial void OnLiveViewRefreshRateChanged(double value)
+     {
+-        // 限制范围在 1 到 60 FPS 之间，不允许 0 以防止除零错误
++        // 限制范围在 1 到 120 FPS 之间，不允许 0 以防止除零错误
+         if (value < 1)
+         {
+             LiveViewRefreshRate = 1;
+@@ -3590,6 +3592,8 @@
+             return;
+         }
+ 
++        _liveViewFpsWindowStart = DateTime.UtcNow;
++        Interlocked.Exchange(ref _liveViewFrameCount, 0);
+         Processor.InstanceConfiguration.SetValue(ConfigurationKeys.LiveViewRefreshRate, value);
+         // 将 FPS 转换为间隔（秒）并触发事件
+         UpdateLiveViewTimerInterval();
+@@ -3625,6 +3629,9 @@
+ 
+     partial void OnIsConnectedChanged(bool value)
+     {
++        _liveViewFpsWindowStart = DateTime.UtcNow;
++        Interlocked.Exchange(ref _liveViewFrameCount, 0);
++        LiveViewFps = 0;
+         OnPropertyChanged(nameof(IsLiveViewVisible));
+         _liveViewNoImageFailureCount = 0;
+         _liveViewNoImageLogged = false;
+@@ -3746,6 +3753,8 @@
+                 await Dispatcher.UIThread.InvokeAsync(() =>
+                 {
+                     LiveViewFps = frameCount / totalSeconds;
++                    if (Environment.GetEnvironmentVariable("MUV_FPS_LOG") == "1")
++                        LoggerHelper.Info($"Muv capture target={LiveViewRefreshRate} actual={LiveViewFps:F2} lang={LanguageHelper.CurrentLanguage}");
+                 });
+             }
+         }
+--- a/MFAAvalonia/ViewModels/UsersControls/Settings/GameSettingsUserControlModel.cs
++++ b/MFAAvalonia/ViewModels/UsersControls/Settings/GameSettingsUserControlModel.cs
+@@ -10,6 +10,7 @@
+ 
+ public partial class GameSettingsUserControlModel : ViewModelBase
+ {
++    public static double[] CaptureRates { get; } = [1, 2, 5, 10, 15, 20, 24, 30, 45, 60, 90, 120];
+     [ObservableProperty] private bool _enableRecording = ConfigurationManager.Maa.GetValue(ConfigurationKeys.Recording, false);
+ 
+     [ObservableProperty] private bool _enableSaveDraw = ConfigurationManager.Maa.GetValue(ConfigurationKeys.SaveDraw, false);
+--- a/MFAAvalonia/ViewModels/UsersControls/Settings/GuiSettingsUserControlModel.cs
++++ b/MFAAvalonia/ViewModels/UsersControls/Settings/GuiSettingsUserControlModel.cs
+@@ -218,7 +218,7 @@
+                 ["Light"] = ThemeVariant.Light,
+             });
+ 
+-        CurrentLanguage = LanguageHelper.CurrentLanguage;
++        CurrentLanguage = LanguageHelper.Preference;
+         ThemeItems = new AvaloniaList<ThemeItemViewModel>(
+             _theme.ColorThemes.ToList().Select(t => new ThemeItemViewModel(t, this))
+         );
+@@ -233,7 +233,7 @@
+ 
+         LanguageHelper.LanguageChanged += (sender, args) =>
+         {
+-            CurrentLanguage = args.Value.Key;
++            CurrentLanguage = LanguageHelper.Preference;
+             OnPropertyChanged(nameof(BackgroundImageStrengthTitle));
+             OnPropertyChanged(nameof(BackgroundImageStrengthDescription));
+             OnPropertyChanged(nameof(BackgroundImagePlacementHint));
+--- a/MFAAvalonia/ViewModels/UsersControls/Settings/VersionUpdateSettingsUserControlModel.cs
++++ b/MFAAvalonia/ViewModels/UsersControls/Settings/VersionUpdateSettingsUserControlModel.cs
+@@ -241,9 +241,13 @@
+ 
+     [ObservableProperty] private bool _enableCheckVersion = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableCheckVersion, true);
+ 
+-    [ObservableProperty] private bool _enableAutoUpdateResource = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableAutoUpdateResource, false);
++    [ObservableProperty] private bool _enableAutoUpdateResource = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableAutoUpdateResource, true);
+ 
+     [ObservableProperty] private bool _enableAutoUpdateMFA = ConfigurationManager.Current.GetValue(ConfigurationKeys.EnableAutoUpdateMFA, false);
++
++    [ObservableProperty] private bool _muvIncludePrerelease = ConfigurationManager.Current.GetValue("MuvIncludePrerelease", true);
++
++    partial void OnMuvIncludePrereleaseChanged(bool value) => ConfigurationManager.Current.SetValue("MuvIncludePrerelease", value);
+ 
+     partial void OnEnableCheckVersionChanged(bool value)
+     {
+--- a/MFAAvalonia/ViewModels/Windows/AnnouncementViewModel.cs
++++ b/MFAAvalonia/ViewModels/Windows/AnnouncementViewModel.cs
+@@ -45,6 +45,9 @@
+     {
+         var resourcePath = AppPaths.ResourceDirectory;
+         var standardPath = Path.Combine(resourcePath, AnnouncementFolder);
++        var localizedPath = Path.Combine(standardPath, LanguageHelper.CurrentLanguage);
++        if (Directory.Exists(localizedPath))
++            return localizedPath;
+         if (Directory.Exists(standardPath))
+         {
+             return standardPath;
+@@ -219,6 +222,9 @@
+         try
+         {
+             IsLoading = true;
++            // The legacy welcome item is resolved once on startup. Refresh it on every reopen.
++            if (MaaProcessor.Interface?.Welcome is { } welcome)
++                await SetWelcomeAnnouncementsAsync(welcome, AppPaths.DataRoot);
+ 
+             var announcementDir = GetAnnouncementDirectory();
+ 
+--- a/MFAAvalonia/Views/UserControls/Settings/GameSettingsUserControl.axaml
++++ b/MFAAvalonia/Views/UserControls/Settings/GameSettingsUserControl.axaml
+@@ -179,22 +179,15 @@
+                     </StackPanel>
+                 </DockPanel>
+                 <DockPanel>
+-                    <NumericUpDown
+-                        DockPanel.Dock="Right"
+-                        FormatString="0"
+-                        HorizontalAlignment="Center"
+-                        Increment="1"
+-                        IsEnabled="{Binding Idle, Source={x:Static helper:Instances.RootViewModel}}"
+-                        Maximum="120"
+-                        Minimum="1"
+-                        Value="{Binding  Source={x:Static helper:Instances.InstanceTabBarViewModel}, Path=ActiveTab.TaskQueueViewModel.LiveViewRefreshRate}"
+-                        Width="215" />
++                    <ComboBox DockPanel.Dock="Right" Width="140" ItemsSource="{x:Static settings:GameSettingsUserControlModel.CaptureRates}"
++                        SelectedItem="{Binding Source={x:Static helper:Instances.InstanceTabBarViewModel}, Path=ActiveTab.TaskQueueViewModel.LiveViewRefreshRate, Mode=TwoWay}" />
+                     <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+                         <TextBlock
+                             FontSize="16"
+                             FontWeight="SemiBold"
+                             Text="{markup:I18n {x:Static helper:LangKeys.LiveViewRefreshRate}}"
+                             VerticalAlignment="Center" />
++                        <TextBlock MaxWidth="410" Margin="0,8,10,0" TextWrapping="Wrap" Foreground="{DynamicResource SukiLowText}" Text="{markup:I18n {x:Static helper:LangKeys.MuvRateHint}}" />
+                     </StackPanel>
+                 </DockPanel>
+             </StackPanel>
+--- a/MFAAvalonia/Views/UserControls/Settings/GuiSettingsUserControl.axaml
++++ b/MFAAvalonia/Views/UserControls/Settings/GuiSettingsUserControl.axaml
+@@ -37,6 +37,73 @@
+         </ContextMenu>
+     </UserControl.Resources>
+     <StackPanel>
++        <suki:GlassCard Classes="ScenicPanel" Margin="0,0,0,24" Padding="24">
++            <StackPanel Spacing="12">
++                <TextBlock FontSize="16" FontWeight="DemiBold" Text="{markup:I18n {x:Static helper:LangKeys.LanguageOption}}" />
++                <UniformGrid Columns="2">
++                    <Grid Margin="4" MinHeight="48">
++                        <Border CornerRadius="10" Background="{DynamicResource SukiControlBorderBrush}" Opacity="0.13" />
++                        <RadioButton GroupName="MuvLanguage" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
++                            Padding="12,4" IsChecked="{Binding CurrentLanguage, Converter={converters:UniversalEqualityConverter}, ConverterParameter=system, Mode=TwoWay}" />
++                        <TextBlock Text="{markup:I18n {x:Static helper:LangKeys.MuvSystem}}" IsHitTestVisible="False" FontSize="16" FontWeight="SemiBold"
++                            HorizontalAlignment="Center" VerticalAlignment="Center" Margin="28,6,6,6" />
++                    </Grid>
++                    <Grid Margin="4" MinHeight="48">
++                        <Border CornerRadius="10" Background="{DynamicResource SukiControlBorderBrush}" Opacity="0.13" />
++                        <RadioButton GroupName="MuvLanguage" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
++                            Padding="12,4" IsChecked="{Binding CurrentLanguage, Converter={converters:UniversalEqualityConverter}, ConverterParameter=zh-CN, Mode=TwoWay}" />
++                        <TextBlock Text="简体中文" IsHitTestVisible="False" FontSize="16" FontWeight="SemiBold"
++                            HorizontalAlignment="Center" VerticalAlignment="Center" Margin="28,6,6,6" />
++                    </Grid>
++                    <Grid Margin="4" MinHeight="48">
++                        <Border CornerRadius="10" Background="{DynamicResource SukiControlBorderBrush}" Opacity="0.13" />
++                        <RadioButton GroupName="MuvLanguage" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
++                            Padding="12,4" IsChecked="{Binding CurrentLanguage, Converter={converters:UniversalEqualityConverter}, ConverterParameter=zh-Hant, Mode=TwoWay}" />
++                        <TextBlock Text="繁體中文" IsHitTestVisible="False" FontSize="16" FontWeight="SemiBold"
++                            HorizontalAlignment="Center" VerticalAlignment="Center" Margin="28,6,6,6" />
++                    </Grid>
++                    <Grid Margin="4" MinHeight="48">
++                        <Border CornerRadius="10" Background="{DynamicResource SukiControlBorderBrush}" Opacity="0.13" />
++                        <RadioButton GroupName="MuvLanguage" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
++                            Padding="12,4" IsChecked="{Binding CurrentLanguage, Converter={converters:UniversalEqualityConverter}, ConverterParameter=en-US, Mode=TwoWay}" />
++                        <TextBlock Text="English" IsHitTestVisible="False" FontSize="16" FontWeight="SemiBold"
++                            HorizontalAlignment="Center" VerticalAlignment="Center" Margin="28,6,6,6" />
++                    </Grid>
++                    <Grid Margin="4" MinHeight="48">
++                        <Border CornerRadius="10" Background="{DynamicResource SukiControlBorderBrush}" Opacity="0.13" />
++                        <RadioButton GroupName="MuvLanguage" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
++                            Padding="12,4" IsChecked="{Binding CurrentLanguage, Converter={converters:UniversalEqualityConverter}, ConverterParameter=ja-JP, Mode=TwoWay}" />
++                        <TextBlock Text="日本語" IsHitTestVisible="False" FontSize="16" FontWeight="SemiBold"
++                            HorizontalAlignment="Center" VerticalAlignment="Center" Margin="28,6,6,6" />
++                    </Grid>
++                    <Grid Margin="4" MinHeight="48">
++                        <Border CornerRadius="10" Background="{DynamicResource SukiControlBorderBrush}" Opacity="0.13" />
++                        <RadioButton GroupName="MuvLanguage" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
++                            Padding="12,4" IsChecked="{Binding CurrentLanguage, Converter={converters:UniversalEqualityConverter}, ConverterParameter=ko-KR, Mode=TwoWay}" />
++                        <TextBlock Text="한국어" IsHitTestVisible="False" FontSize="16" FontWeight="SemiBold"
++                            HorizontalAlignment="Center" VerticalAlignment="Center" Margin="28,6,6,6" />
++                    </Grid>
++                </UniformGrid>
++                <Border Height="1" Background="{DynamicResource SukiLowText}" Opacity="0.25" />
++                <Grid ColumnDefinitions="*,150" Margin="4,4,4,0">
++                    <StackPanel Spacing="6" Margin="0,0,16,0">
++                        <TextBlock FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
++                            Text="{markup:I18n {x:Static helper:LangKeys.LiveViewRefreshRate}}" />
++                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SukiLowText}"
++                            Text="{markup:I18n {x:Static helper:LangKeys.MuvRateHint}}" />
++                    </StackPanel>
++                    <ComboBox Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Stretch"
++                        ItemsSource="{x:Static settings:GameSettingsUserControlModel.CaptureRates}"
++                        SelectedItem="{Binding Source={x:Static helper:Instances.InstanceTabBarViewModel}, Path=ActiveTab.TaskQueueViewModel.LiveViewRefreshRate, Mode=TwoWay}">
++                        <ComboBox.ItemTemplate>
++                            <DataTemplate x:DataType="x:Double">
++                                <TextBlock Text="{Binding StringFormat='{}{0} FPS'}" />
++                            </DataTemplate>
++                        </ComboBox.ItemTemplate>
++                    </ComboBox>
++                </Grid>
++            </StackPanel>
++        </suki:GlassCard>
+         <StackPanel
+             HorizontalAlignment="Center"
+             Orientation="Horizontal"
+@@ -389,28 +456,7 @@
+                 </DockPanel>
+             </StackPanel>
+         </suki:GlassCard>
+-        <suki:GlassCard Classes="ScenicPanel" Margin="0,25,0,0" Padding="25">
+-            <DockPanel>
+-                <ComboBox extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+-                          DisplayMemberBinding="{Binding Name}"
+-                          DockPanel.Dock="Right"
+-                          ItemsSource="{Binding SupportedLanguages}"
+-                          SelectedValue="{Binding CurrentLanguage}"
+-                          SelectedValueBinding="{Binding Key}"
+-                          Width="215" />
+-                <StackPanel HorizontalAlignment="Left">
+-                    <TextBlock
+-                        FontSize="16"
+-                        FontWeight="DemiBold"
+-                        Text="{markup:I18n {x:Static helper:LangKeys.LanguageOption}}" />
+-                    <TextBlock
+-                        Foreground="{DynamicResource SukiLowText}"
+-                        Margin="0,12,70,0"
+-                        Text="{markup:I18n {x:Static helper:LangKeys.LanguageOptionDescription}}"
+-                        TextWrapping="Wrap" />
+-                </StackPanel>
+-            </DockPanel>
+-        </suki:GlassCard>
++
+         <!-- Font Scale Settings -->
+         <suki:GlassCard Classes="ScenicPanel" Margin="0,25,0,0" Padding="25">
+             <StackPanel Spacing="10">
+--- a/MFAAvalonia/Views/UserControls/Settings/VersionUpdateSettingsUserControl.axaml
++++ b/MFAAvalonia/Views/UserControls/Settings/VersionUpdateSettingsUserControl.axaml
+@@ -35,420 +35,27 @@
+                     Padding="16,8" />
+             </StackPanel>
+         </suki:GlassCard>
+-        <suki:GlassCard Classes="ScenicPanel" Padding="25,15,25,15">
+-            <StackPanel Spacing="20">
++        <suki:GlassCard Classes="ScenicPanel" Padding="24">
++            <StackPanel Spacing="18">
++                <TextBlock Text="GitHub  ·  sillydodo221-dev/MuvLuvGGX" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
++                <TextBlock Text="{Binding ResourceVersion}" />
+                 <DockPanel>
+-                    <TextBlock
+-                        DockPanel.Dock="Right"
+-                        HorizontalAlignment="Center" Cursor="Hand" PointerPressed="CopyVersion"
+-                        ToolTip.Tip="{markup:I18n {x:Static helper:LangKeys.CopyToClipboard}}"
+-                        Text="{Binding MfaVersion}" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.SoftwareVersion}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <DockPanel IsVisible="{Binding ShowResourceVersion}">
+-                    <TextBlock
+-                        DockPanel.Dock="Right" Cursor="Hand" PointerPressed="CopyVersion"
+-                        HorizontalAlignment="Center"
+-                        ToolTip.Tip="{markup:I18n {x:Static helper:LangKeys.CopyToClipboard}}"
+-                        Text="{Binding ResourceVersion}" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.ResourceVersion}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
++                    <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding EnableCheckVersion}" />
++                    <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Text="{markup:I18n {x:Static helper:LangKeys.MuvCheck}}" />
+                 </DockPanel>
+                 <DockPanel>
+-                    <TextBlock
+-                        DockPanel.Dock="Right"
+-                        HorizontalAlignment="Center" Cursor="Hand" PointerPressed="CopyVersion"
+-                        ToolTip.Tip="{markup:I18n {x:Static helper:LangKeys.CopyToClipboard}}"
+-                        Text="{Binding MaaFwVersion}" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.MaaFWVersion}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-            </StackPanel>
+-        </suki:GlassCard>
+-        <suki:GlassCard Classes="ScenicPanel" Padding="25,15,25,15">
+-            <StackPanel Spacing="10">
+-                <DockPanel IsVisible="False">
+-                    <ComboBox
+-                        DockPanel.Dock="Right"
+-                        ItemsSource="{Binding UIUpdateChannelList}"
+-                        DisplayMemberBinding="{Binding Name}" Width="215"
+-                        SelectedIndex="{Binding UIUpdateChannelIndex}"
+-                        IsEnabled="{Binding !IsUpdating, Source={x:Static helper:Instances.RootViewModel}}"
+-                        VerticalAlignment="Top" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.UIUpdateChannel}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
++                    <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding MuvIncludePrerelease}" />
++                    <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Text="{markup:I18n {x:Static helper:LangKeys.MuvBeta}}" />
+                 </DockPanel>
+                 <DockPanel>
+-                    <ComboBox
+-                        DockPanel.Dock="Right"
+-                        ItemsSource="{Binding ResourceUpdateChannelList}"
+-                        DisplayMemberBinding="{Binding Name}" Width="215"
+-                        SelectedIndex="{Binding ResourceUpdateChannelIndex}"
+-                        IsEnabled="{Binding !IsUpdating, Source={x:Static helper:Instances.RootViewModel}}"
+-                        VerticalAlignment="Top" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.ResourceUpdateChannel}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
++                    <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding EnableAutoUpdateResource}" IsEnabled="{Binding EnableCheckVersion}" />
++                    <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Text="{markup:I18n {x:Static helper:LangKeys.MuvAuto}}" />
+                 </DockPanel>
+-                <DockPanel>
+-                    <ComboBox
+-                        DockPanel.Dock="Right"
+-                        ItemsSource="{Binding DownloadSourceList}"
+-                        DisplayMemberBinding="{Binding Name}" Width="215"
+-                        SelectedIndex="{Binding DownloadSourceIndex}"
+-                        IsEnabled="{Binding !IsUpdating, Source={x:Static helper:Instances.RootViewModel}}"
+-                        VerticalAlignment="Top" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.ResourceDownloadSource}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <Grid IsVisible="{calcBinding:Binding 'DownloadSourceIndex==0'}">
+-                    <Grid.ColumnDefinitions>
+-                        <ColumnDefinition Width="Auto" />
+-                        <ColumnDefinition Width="*" />
+-                    </Grid.ColumnDefinitions>
+-                    <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="Token"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right" Margin="0,5,0,0" FlowDirection="RightToLeft">
+-                        <suki:PasswordBox FlowDirection="LeftToRight"
+-                                          Watermark="{markup:I18n {x:Static helper:LangKeys.Optional}}"
+-                                          HorizontalAlignment="Center" MinHeight="40"
+-                                          Password="{Binding GitHubToken}"
+-                                          Width="215" />
+-                        <Button
+-                            BorderBrush="Transparent"
+-                            BorderThickness="0" FlowDirection="LeftToRight"
+-                            Command="{x:Static utilities:UrlUtilities.OpenLink}"
+-                            CommandParameter="{x:Static helper:MFAUrls.GitHubToken}"
+-                            Height="40"
+-                            HorizontalAlignment="Center"
+-                            Margin="0,0,4,0">
+-                            <TextBlock
+-                                FontSize="14" Foreground="{DynamicResource SukiPrimaryColor}"
+-                                Text="{markup:I18n {x:Static helper:LangKeys.AboutToken}}" />
+-                        </Button>
+-                    </WrapPanel>
+-                </Grid>
+-                <Grid IsVisible="{calcBinding:Binding 'DownloadSourceIndex==1'}">
+-                    <Grid.ColumnDefinitions>
+-                        <ColumnDefinition Width="Auto" />
+-                        <ColumnDefinition Width="*" />
+-                    </Grid.ColumnDefinitions>
+-                    <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="CDK"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right" Margin="0,5,0,0" FlowDirection="RightToLeft">
+-                        <suki:PasswordBox
+-                            FlowDirection="LeftToRight"
+-                            HorizontalAlignment="Center"
+-                            Password="{Binding CdkPassword}" Width="215" />
+-                        <Button BorderBrush="Transparent"
+-                                FlowDirection="LeftToRight"
+-                                BorderThickness="0"
+-                                Command="{x:Static utilities:UrlUtilities.OpenLink}"
+-                                CommandParameter="{x:Static helper:MFAUrls.PurchaseLink}"
+-                                Height="40" Cursor="Hand"
+-                                HorizontalAlignment="Center"
+-                                Margin="4,0,0,0">
+-                            <TextBlock
+-                                FontSize="14" Foreground="{DynamicResource SukiPrimaryColor}"
+-                                Text="{markup:I18n {x:Static helper:LangKeys.PurchaseLink}}" />
+-                        </Button>
+-                        <TextBlock HorizontalAlignment="Center"
+-                                   FlowDirection="LeftToRight"
+-                                   IsVisible="{Binding CdkTextVisible}"
+-                                   Foreground="{Binding CdkExpireColor}"
+-                                   Text="{Binding CdkExpireText}"
+-                                   VerticalAlignment="Center"
+-                                   Margin="4,0,0,0" />
+-                        <Button BorderBrush="Transparent"
+-                                FlowDirection="LeftToRight"
+-                                IsVisible="{calcBinding:Binding '!CdkTextVisible'}"
+-                                BorderThickness="0"
+-                                Command="{Binding QueryCdkTimeCommand}"
+-                                Height="40" Cursor="Hand"
+-                                HorizontalAlignment="Center"
+-                                Margin="2,0,0,0">
+-                            <TextBlock
+-                                FontSize="14" Foreground="{DynamicResource SukiPrimaryColor}"
+-                                Text="{markup:I18n {x:Static helper:LangKeys.QueryCdkRemainingTime}}" />
+-                        </Button>
+-                    </WrapPanel>
+-                </Grid>
+-                <Grid>
+-                    <Grid.ColumnDefinitions>
+-                        <ColumnDefinition Width="Auto" />
+-                        <ColumnDefinition Width="*" />
+-                    </Grid.ColumnDefinitions>
+-                    <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.ProxySettings}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right" Margin="0,5,0,0">
+-                        <ComboBox
+-                            ItemsSource="{Binding ProxyTypeList}"
+-                            DisplayMemberBinding="{Binding Name}" Width="215"
+-                            SelectedValueBinding="{Binding Other}"
+-                            SelectedValue="{Binding ProxyType}"
+-                            IsEnabled="{Binding !IsUpdating, Source={x:Static helper:Instances.RootViewModel}}"
+-                            VerticalAlignment="Top" />
+-                        <TextBox
+-                            DockPanel.Dock="Right" MaxHeight="40"
+-                            HorizontalAlignment="Center"
+-                            IsEnabled="{Binding !IsUpdating, Source={x:Static helper:Instances.RootViewModel}}"
+-                            Text="{Binding ProxyAddress}"
+-                            Watermark="&lt;IP&gt;:&lt;Port&gt;"
+-                            Width="215" />
+-                    </WrapPanel>
+-                </Grid>
+-            </StackPanel>
+-        </suki:GlassCard>
+-        <suki:GlassCard Classes="ScenicPanel" Padding="25,15,25,15">
+-            <StackPanel Spacing="15">
+-                <DockPanel>
+-                    <ToggleSwitch
+-                        Classes="Switch"
+-                        DockPanel.Dock="Right"
+-                        IsChecked="{Binding EnableCheckVersion}"
+-                        IsEnabled="{Binding Idle, Source={x:Static helper:Instances.RootViewModel}}"
+-                        VerticalAlignment="Top" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.AutomaticDetectionUpdate}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <DockPanel>
+-                    <ToggleSwitch
+-                        Classes="Switch"
+-                        DockPanel.Dock="Right"
+-                        IsChecked="{Binding EnableAutoUpdateResource}"
+-                        IsEnabled="{Binding Idle, Source={x:Static helper:Instances.RootViewModel}}"
+-                        VerticalAlignment="Top" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.AutomaticUpdateResource}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <DockPanel IsVisible="False">
+-                    <ToggleSwitch
+-                        Classes="Switch"
+-                        DockPanel.Dock="Right"
+-                        IsChecked="{Binding EnableAutoUpdateMFA}"
+-                        IsEnabled="{Binding Idle, Source={x:Static helper:Instances.RootViewModel}}"
+-                        VerticalAlignment="Top" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.AutomaticUpdateMFA}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-            </StackPanel>
+-        </suki:GlassCard>
+-        <suki:GlassCard Classes="ScenicPanel" Padding="25,15,25,15">
+-            <StackPanel Spacing="15">
+-                <DockPanel IsVisible="False">
+-                    <Button
+-                        BorderBrush="Transparent"
+-                        BorderThickness="0"
+-                        Command="{Binding CheckMFAUpdateCommand}"
+-                        Content="{fluent:FluentIcon Icon=ArrowRepeatAll,
+-                                                          IconSize=Size16}"
+-                        IsEnabled="{calcBinding:Binding '!IsUpdating and Idle',
+-                                                        Source={x:Static helper:Instances.RootViewModel}}"
+-                        DockPanel.Dock="Right"
+-                        Height="40"
+-                        HorizontalAlignment="Center"
+-                        Margin="0,0,4,0"
+-                        ToolTip.Tip="{markup:I18n {x:Static helper:LangKeys.CheckMFA}}" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.CheckMFA}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <DockPanel>
+-                    <Button
+-                        BorderBrush="Transparent"
+-                        BorderThickness="0"
+-                        Command="{Binding CheckResourceUpdateCommand}"
+-                        Content="{fluent:FluentIcon Icon=ArrowRepeatAll,
+-                                                          IconSize=Size16}"
+-                        IsEnabled="{calcBinding:Binding '!IsUpdating and Idle',
+-                                                        Source={x:Static helper:Instances.RootViewModel}}"
+-                        DockPanel.Dock="Right"
+-                        Height="40"
+-                        HorizontalAlignment="Center"
+-                        Margin="0,0,4,0"
+-                        ToolTip.Tip="{markup:I18n {x:Static helper:LangKeys.CheckResource}}" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.CheckResource}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <DockPanel IsVisible="False">
+-                    <Button
+-                        BorderBrush="Transparent"
+-                        BorderThickness="0"
+-                        Command="{Binding UpdateMFACommand}"
+-                        Content="{fluent:FluentIcon Icon=ArrowRepeatAll,
+-                                                          IconSize=Size16}"
+-                        IsEnabled="{calcBinding:Binding '!IsUpdating and Idle',
+-                                                        Source={x:Static helper:Instances.RootViewModel}}"
+-                        DockPanel.Dock="Right"
+-                        Height="40"
+-                        HorizontalAlignment="Center"
+-                        Margin="0,0,4,0"
+-                        ToolTip.Tip="{markup:I18n {x:Static helper:LangKeys.SoftwareUpdate}}" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.SoftwareUpdate}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <DockPanel>
+-                    <Button
+-                        BorderBrush="Transparent"
+-                        BorderThickness="0"
+-                        Command="{Binding UpdateResourceCommand}"
+-                        Content="{fluent:FluentIcon Icon=ArrowRepeatAll,
+-                                                          IconSize=Size16}"
+-                        IsEnabled="{calcBinding:Binding '!IsUpdating and Idle',
+-                                                        Source={x:Static helper:Instances.RootViewModel}}"
+-                        DockPanel.Dock="Right"
+-                        Height="40"
+-                        HorizontalAlignment="Center"
+-                        Margin="0,0,4,0"
+-                        ToolTip.Tip="{markup:I18n {x:Static helper:LangKeys.UpdateResource}}" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.UpdateResource}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <DockPanel>
+-                    <Button
+-                        BorderBrush="Transparent"
+-                        BorderThickness="0"
+-                        Command="{Binding RedownloadResourceCommand}"
+-                        Content="{fluent:FluentIcon Icon=ArrowRepeatAll,
+-                                                          IconSize=Size16}"
+-                        IsEnabled="{calcBinding:Binding '!IsUpdating and Idle',
+-                                                        Source={x:Static helper:Instances.RootViewModel}}"
+-                        DockPanel.Dock="Right"
+-                        Height="40"
+-                        HorizontalAlignment="Center"
+-                        Margin="0,0,4,0"
+-                        ToolTip.Tip="{markup:I18n {x:Static helper:LangKeys.RedownloadResourceFullPackage}}" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.RedownloadResourceFullPackage}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <DockPanel IsVisible="{Binding ShowLocalPackageUpdate}">
+-                    <Button
+-                        BorderBrush="Transparent"
+-                        BorderThickness="0"
+-                        Command="{Binding UpdateResourceFromLocalPackageCommand}"
+-                        Content="{fluent:FluentIcon Icon=FolderArrowUp, IconSize=Size16}"
+-                        IsEnabled="{calcBinding:Binding '!IsUpdating and Idle',
+-                                                        Source={x:Static helper:Instances.RootViewModel}}"
+-                        DockPanel.Dock="Right"
+-                        Height="40"
+-                        HorizontalAlignment="Center"
+-                        Margin="0,0,4,0"
+-                        ToolTip.Tip="选择本地更新包并执行当前更新逻辑（资源与程序可一起更新）" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="本地更新包更新"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
+-                <!-- <DockPanel IsVisible="{calcBinding:Binding 'DownloadSourceIndex==1'}"> -->
+-                <DockPanel IsVisible="False">
+-                    <Button
+-                        BorderBrush="Transparent"
+-                        BorderThickness="0"
+-                        Command="{Binding UpdateMaaFWCommand}"
+-                        Content="{fluent:FluentIcon Icon=ArrowRepeatAll,
+-                                                          IconSize=Size16}"
+-                        IsEnabled="{calcBinding:Binding '!IsUpdating and Idle',
+-                                                        Source={x:Static helper:Instances.RootViewModel}}"
+-                        DockPanel.Dock="Right"
+-                        Height="40"
+-                        HorizontalAlignment="Center"
+-                        Margin="0,0,4,0"
+-                        ToolTip.Tip="{markup:I18n {x:Static helper:LangKeys.UpdateMaaFW}}" />
+-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+-                        <TextBlock
+-                            FontSize="16"
+-                            FontWeight="SemiBold"
+-                            Text="{markup:I18n {x:Static helper:LangKeys.UpdateMaaFW}}"
+-                            VerticalAlignment="Center" />
+-                    </StackPanel>
+-                </DockPanel>
++                <TextBlock TextWrapping="Wrap" Text="{markup:I18n {x:Static helper:LangKeys.MuvUpdateHint}}" />
++                <WrapPanel>
++                    <Button Margin="0,0,12,8" Command="{Binding CheckResourceUpdateCommand}" Content="{markup:I18n {x:Static helper:LangKeys.MuvManual}}" />
++                    <Button Margin="0,0,0,8" Command="{Binding UpdateResourceCommand}" Content="{markup:I18n {x:Static helper:LangKeys.MuvDownload}}" />
++                </WrapPanel>
+             </StackPanel>
+         </suki:GlassCard>
+     </StackPanel>

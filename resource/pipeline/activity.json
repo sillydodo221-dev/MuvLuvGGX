@@ -1,0 +1,123 @@
+{
+    // ============================================================
+    // 课外活动：关卡页 →「课外活动」
+    // 顺序（按需求）：先领取已完成的奖励 → 再发起新的批量活动 → 关闭面板
+    // 对应每日任务「进行课外活动」。
+    // ============================================================
+
+    "Activity_Do": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "RecoverHome",
+        "next": ["[JumpBack]Popup_Interrupt", "Activity_Step"],
+        "timeout": 20000,
+        "on_error": ["Resume_Activity"]
+    },
+
+    "Activity_Step": {
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[JumpBack]Popup_Close",
+            "[JumpBack]Popup_CloseBtn",
+            "[JumpBack]Popup_Reward",
+            "Activity_OnPanel",
+            "Activity_OnLevel",
+            "[JumpBack]Level_ClickTab",
+            "[JumpBack]Common_Back"
+        ],
+        "timeout": 15000,
+        "on_error": ["Resume_Activity"]
+    },
+
+    // 已在课外活动面板（实测「每日活动次数」位于 [118,136,123,22]，固定宽局部 ROI）
+    "Activity_OnPanel": {
+        "recognition": "OCR",
+        "roi": [60, 100, 420, 100],
+        "expected": "每日活动次数",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Activity_BatchClaim"],
+        "on_error": ["Resume_Activity"]
+    },
+
+    // 只认关卡列表页卡片区的「主线关卡」（详情页左上也有同名标题，禁止全屏回退误判）
+    "Activity_OnLevel": {
+        "recognition": "OCR",
+        "roi": [680, 220, 420, 160],
+        "expected": "^主线关卡$",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Activity_Entry"],
+        "on_error": ["Resume_Activity"]
+    },
+
+    "Activity_Entry": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 720],
+        "expected": "^课外活动$",
+        "action": "Click",
+        "post_delay": 2500,
+        "next": ["[JumpBack]Popup_Interrupt", "Activity_OnPanel"],
+        "on_error": ["Activity_Finish"]
+    },
+
+    // ① 先领取已完成的奖励
+    "Activity_BatchClaim": {
+        "recognition": "OCR",
+        "roi": [720, 580, 320, 140],
+        "expected": "批量领取",
+        "action": "Click",
+        "target": [860, 650],
+        "post_delay": 2500,
+        "max_hit": 1,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "[JumpBack]Popup_Reward", "Activity_BatchRun"],
+        "on_error": ["Activity_BatchRun"]
+    },
+
+    // ② 再发起新的批量活动
+    "Activity_BatchRun": {
+        "recognition": "OCR",
+        "roi": [480, 580, 320, 140],
+        "expected": "批量活动",
+        "action": "Click",
+        "target": [640, 650],
+        "post_delay": 2500,
+        "max_hit": 1,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "Activity_ConfirmRun", "Activity_Close"],
+        "on_error": ["Activity_Close"]
+    },
+
+    // 「课外一键活动」确认框 → OK
+    "Activity_ConfirmRun": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 720],
+        "expected": "课外一键活动|优先派遣等级高的课外活动",
+        "action": "Click",
+        "target": [755, 650],
+        "post_delay": 2500,
+        "max_hit": 1,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "Activity_Close"],
+        "on_error": ["Activity_Close"]
+    },
+
+    // ③ 关闭面板
+    "Activity_Close": {
+        "recognition": "OCR",
+        "roi": [260, 580, 320, 140],
+        "expected": "^关闭$",
+        "action": "Click",
+        "target": [400, 648],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "Activity_Finish"],
+        "on_error": ["Activity_Finish"]
+    },
+
+    "Activity_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome"]
+    }
+}

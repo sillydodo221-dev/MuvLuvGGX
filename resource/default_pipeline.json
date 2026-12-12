@@ -1,0 +1,23 @@
+{
+    // 所有节点默认值：本作是 Unity 游戏，页面切换有淡入动画，延迟略放大
+    "Default": {
+        "rate_limit": 500,
+        "timeout": 8000,
+        "pre_delay": 200,
+        "post_delay": 300
+    },
+    "TemplateMatch": {
+        "recognition": "TemplateMatch",
+        "threshold": 0.75,
+        "method": 5
+    },
+    "OCR": {
+        "recognition": "OCR",
+        "threshold": 0.3,
+        "order_by": "Horizontal"
+    },
+    "Click": {
+        "action": "Click",
+        "target": true
+    }
+}

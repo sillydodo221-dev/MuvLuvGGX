@@ -1,0 +1,245 @@
+[
+  {
+    "name": "桃园梅露",
+    "aliases": [
+      "桃园梅露"
+    ],
+    "templates": [
+      "taoyuan_meilu.png"
+    ]
+  },
+  {
+    "name": "芙露特·梅尔维",
+    "aliases": [
+      "芙露特·梅尔维",
+      "芙露特"
+    ],
+    "templates": [
+      "fulute_meiwei.png"
+    ]
+  },
+  {
+    "name": "莉莉亚·奥利恩",
+    "aliases": [
+      "莉莉亚·奥利恩",
+      "莉莉亚"
+    ],
+    "templates": [
+      "liliya_aolien.png"
+    ]
+  },
+  {
+    "name": "鸣泷七彩",
+    "aliases": [
+      "鸣泷七彩"
+    ],
+    "templates": [
+      "minglong_qicai.png"
+    ]
+  },
+  {
+    "name": "一条白奈",
+    "aliases": [
+      "一条白奈"
+    ],
+    "templates": [
+      "yitiao_bainai.png"
+    ]
+  },
+  {
+    "name": "刘翠兰",
+    "aliases": [
+      "刘翠兰"
+    ],
+    "templates": [
+      "liu_cuilan.png"
+    ]
+  },
+  {
+    "name": "菲·德雷泽",
+    "aliases": [
+      "菲·德雷泽",
+      "菲德雷泽"
+    ],
+    "templates": [
+      "fei_deleize_1.png",
+      "fei_deleize_2.png"
+    ]
+  },
+  {
+    "name": "凯特·福尼尔",
+    "aliases": [
+      "凯特·福尼尔",
+      "凯特"
+    ],
+    "templates": [
+      "kaite_funier_1.png",
+      "kaite_funier_2.png"
+    ]
+  },
+  {
+    "name": "蕾拉·詹金斯",
+    "aliases": [
+      "蕾拉·詹金斯",
+      "蕾拉"
+    ],
+    "templates": [
+      "leila_zhanjinsi_1.png",
+      "leila_zhanjinsi_2.png"
+    ]
+  },
+  {
+    "name": "莉莉·拉瓦",
+    "aliases": [
+      "莉莉·拉瓦",
+      "莉莉拉瓦"
+    ],
+    "templates": [
+      "lili_lawa.png"
+    ]
+  },
+  {
+    "name": "埃维·莱纳哈特",
+    "aliases": [
+      "埃维·莱纳哈特",
+      "埃维"
+    ],
+    "templates": [
+      "aiwei_lainahate.png"
+    ]
+  },
+  {
+    "name": "蕾薇尔·布莱特",
+    "aliases": [
+      "蕾薇尔·布莱特",
+      "蕾薇尔"
+    ],
+    "templates": [
+      "leiweier_bulaite.png"
+    ]
+  },
+  {
+    "name": "鉴纯夏",
+    "aliases": [
+      "鉴纯夏"
+    ],
+    "templates": [
+      "jian_chunxia.png"
+    ]
+  },
+  {
+    "name": "珠瀬壬姬",
+    "aliases": [
+      "珠瀬壬姬",
+      "珠濑壬姬"
+    ],
+    "templates": [
+      "zhulai_renji.png"
+    ]
+  },
+  {
+    "name": "御剑冥夜",
+    "aliases": [
+      "御剑冥夜"
+    ],
+    "templates": [
+      "yujian_mingye.png"
+    ]
+  },
+  {
+    "name": "黑森萝拉",
+    "aliases": [
+      "黑森萝拉"
+    ],
+    "templates": [
+      "heisen_luola.png"
+    ]
+  },
+  {
+    "name": "朱莉·史黛西",
+    "aliases": [
+      "朱莉·史黛西",
+      "朱莉"
+    ],
+    "templates": [
+      "zhuli_shidaixi.png"
+    ]
+  },
+  {
+    "name": "樋向心香",
+    "aliases": [
+      "樋向心香"
+    ],
+    "templates": [
+      "tixiang_xinxiang.png"
+    ]
+  },
+  {
+    "name": "诺埃尔·阿鲁埃",
+    "aliases": [
+      "诺埃尔·阿鲁埃",
+      "诺埃尔"
+    ],
+    "templates": [
+      "nuoer_alue.png"
+    ]
+  },
+  {
+    "name": "塔奇雅娜·德罗兹多娃",
+    "aliases": [
+      "塔奇雅娜·德罗兹多娃",
+      "塔奇雅娜"
+    ],
+    "templates": [
+      "taqiyana_deluoziduowa.png"
+    ]
+  },
+  {
+    "name": "哈丽特·米尔斯",
+    "aliases": [
+      "哈丽特·米尔斯",
+      "哈丽特"
+    ],
+    "templates": [
+      "halite_miersi.png"
+    ]
+  },
+  {
+    "name": "罗茜·修斯",
+    "aliases": [
+      "罗茜·修斯",
+      "罗茜"
+    ],
+    "templates": [
+      "luoxi_xiusi.png"
+    ]
+  },
+  {
+    "name": "米莉亚姆·海沃德",
+    "aliases": [
+      "米莉亚姆·海沃德",
+      "米莉亚姆"
+    ],
+    "templates": [
+      "miliyamu_haiwode.png"
+    ]
+  },
+  {
+    "name": "朽叶拉米",
+    "aliases": [
+      "朽叶拉米"
+    ],
+    "templates": [
+      "xiuye_lami.png"
+    ]
+  },
+  {
+    "name": "月之濑千佑留",
+    "aliases": [
+      "月之濑千佑留"
+    ],
+    "templates": [
+      "yuezhilai_qianyouliu.png"
+    ]
+  }
+]

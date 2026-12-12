@@ -1,0 +1,11 @@
+{
+    "BackgroundImagePath": "resource/ui/pink.png",
+    "BackgroundImagePlacement": "Right",
+    "BackgroundImageDarkMode": "SideBlend",
+    "EnableCheckVersion": true,
+    "MuvIncludePrerelease": true,
+    "ExternalNotificationCustomWebhookContentType": "",
+    "ExternalNotificationCustomWebhookPayloadTemplate": "",
+    "EnableAutoUpdateResource": true,
+    "EnableAutoUpdateMFA": false
+}

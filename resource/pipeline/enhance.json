@@ -1,0 +1,85 @@
+{
+    // ============================================================
+    // 角色强化（每日任务「累计强化任意角色1次」）
+    // 实机验证：学员 →「等级链接」→ 右下「一键强化」
+    //   → 全队等级 +1 并消耗强化材料，同时达成每日任务
+    // 材料不足时按钮为暗红不可点，会直接返回（不报错）。
+    // ============================================================
+
+    "Enhance_Char": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "RecoverHome",
+        "next": ["[JumpBack]Popup_Interrupt", "Enhance_ToStudent"],
+        "timeout": 20000,
+        "on_error": ["Resume_Enhance"]
+    },
+
+    "Enhance_ToStudent": {
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[JumpBack]Popup_Close",
+            "[JumpBack]Popup_CloseBtn",
+            "[JumpBack]Popup_Reward",
+            "Enhance_OnStudentTab",
+            "[JumpBack]Common_Back"
+        ],
+        "timeout": 12000,
+        "on_error": ["Resume_Enhance"]
+    },
+
+    // 主界面底部「学员」
+    "Enhance_OnStudentTab": {
+        "recognition": "DirectHit",
+        "action": "Click",
+        "target": [865, 668],
+        "post_delay": 3000,
+        "next": ["[JumpBack]Popup_Interrupt", "Enhance_OpenLevelLink"],
+        "on_error": ["Resume_Enhance"]
+    },
+
+    // 学员悬浮菜单 →「等级链接」
+    "Enhance_OpenLevelLink": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 720],
+        "expected": "等级链接",
+        "action": "Click",
+        "target": [820, 545],
+        "post_delay": 3500,
+        "timeout": 10000,
+        "next": ["[JumpBack]Popup_Interrupt", "Enhance_OneKey"],
+        "on_error": ["Enhance_OneKey"]
+    },
+
+    // 等级链接页 → Agent 确认可用按钮并记录一次强化及其结果。
+    "Enhance_OneKey": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 720],
+        "expected": "等级链接|强化素材不足|强化材料不足",
+        "action": "Custom",
+        "custom_action": "EnhanceOnce",
+        "timeout": 12000,
+        "next": ["[JumpBack]Popup_Interrupt", "Enhance_After"],
+        "on_error": ["Resume_Enhance"]
+    },
+
+    // 强化后可能有「已达成每日任务」提示或奖励弹窗，回主界面即可
+    "Enhance_After": {
+        "next": ["[JumpBack]Popup_Interrupt", "[JumpBack]Popup_Reward", "Enhance_Back"],
+        "timeout": 8000,
+        "on_error": ["Enhance_Back"]
+    },
+
+    "Enhance_Back": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "SafeBack",
+        "next": ["[JumpBack]Popup_Interrupt", "Enhance_Finish"]
+    },
+
+    "Enhance_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome"]
+    }
+}

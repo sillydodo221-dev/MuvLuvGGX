@@ -1,0 +1,95 @@
+{
+    // ============================================================
+    // 分支奖励层：排行榜 / 压制战 / 模拟战 的每日领取
+    // 节点思路：先「确保处于关卡页」→ 点对应入口 → 页面内批量领取 → 逐层返回
+    // ============================================================
+
+    // 底部导航「关卡」页签：只在底部导航栏确实可见时点击，避免黑屏/加载卡死时无限盲点导致无法触发 on_error 恢复
+    "Level_ClickTab": {
+        "recognition": "OCR",
+        "roi": [380, 625, 900, 95],
+        "expected": "首页|社团|关卡|学员",
+        "action": "Click",
+        "target": [755, 668],
+        "post_delay": 2000,
+        "max_hit": 5
+    },
+
+    // ---------------- 排行榜 ----------------
+    "Rank_Claim": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "RecoverHome",
+        "next": ["[JumpBack]Popup_Interrupt", "Rank_Step1"],
+        "timeout": 20000,
+        "on_error": ["Resume_Rank"]
+    },
+
+    "Rank_Step1": {
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[JumpBack]Popup_Close",
+            "[JumpBack]Popup_CloseBtn", "Rank_OnLevelPage", "[JumpBack]Level_ClickTab",
+            "[JumpBack]Common_Back", "[JumpBack]Popup_Guide"
+        ],
+        "timeout": 15000,
+        "on_error": ["Resume_Rank"]
+    },
+
+    // 只认关卡列表页卡片区的「主线关卡」（详情页左上也有同名标题，禁止全屏回退误判）
+    "Rank_OnLevelPage": {
+        "recognition": "OCR",
+        "roi": [680, 220, 420, 160],
+        "expected": "^主线关卡$",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Rank_Entry", "Rank_EntryOCR"],
+        "on_error": ["Resume_Rank"]
+    },
+
+    "Rank_Entry": {
+        "recognition": "TemplateMatch",
+        "template": "level_rank.png",
+        "roi": [1100, 470, 180, 160],
+        "action": "Click",
+        "target": [1195, 590],
+        "post_delay": 2500,
+        "next": ["[JumpBack]Popup_Interrupt", "[JumpBack]Popup_Reward", "Rank_ClaimOnPage"],
+        "on_error": ["Rank_Step1"]
+    },
+
+    "Rank_EntryOCR": {
+        "recognition": "And",
+        "all_of": [
+            {"recognition": "OCR", "expected": "^主线关卡$"},
+            {"recognition": "OCR", "roi": [1100, 470, 180, 160], "expected": "排行榜|RANKING"}
+        ],
+        "action": "Click",
+        "target": [1195, 590],
+        "post_delay": 2500,
+        "next": ["[JumpBack]Popup_Interrupt", "[JumpBack]Popup_Reward", "Rank_ClaimOnPage"],
+        "on_error": ["Rank_Step1"]
+    },
+
+    "Rank_ClaimOnPage": {
+        "recognition": "OCR",
+        "roi": [950, 580, 330, 140],
+        "expected": "批量领取",
+        "action": "Click",
+        "post_delay": 2000,
+        "next": ["[JumpBack]Popup_Interrupt", "[JumpBack]Popup_Reward", "Rank_Exit"]
+    },
+
+    "Rank_Exit": {
+        "recognition": "DirectHit",
+        "action": "Click",
+        "target": [65, 37],
+        "post_delay": 1500,
+        "next": ["[JumpBack]Popup_Interrupt", "Rank_Finish"]
+    },
+
+    "Rank_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome"]
+    }
+}

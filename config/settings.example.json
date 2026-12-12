@@ -1,0 +1,21 @@
+{
+    // 复制为 settings.json 进行本机配置（全部可选；留空自动探测）
+    //
+    // adb_path : 指定 adb.exe 路径。留空 → 环境变量 / PATH / 注册表 / 模拟器目录自动找
+    // serial   : 指定设备地址，如 "127.0.0.1:16384"。留空 → Toolkit 自动扫描
+    // emulator : 指定模拟器品牌（mumu / ldplayer / nox / bluestacks / memu）
+    //            设备掉线时用它对应的管理器拉起
+    // log_level: TRC / DBG / INF / WRN / ERR
+    // dry_run  : 局部预演开关（仅跳过迷宫商店购买与基建升级，不阻止其他任务点击；
+    //            全局零操作预演请使用 CLI --dry-run 或 MAA_MUV_GLOBAL_DRY_RUN=1）
+    // package / activity : 游戏包名与启动 Activity（一般不用改）
+
+    "adb_path": "",
+    "serial": "",
+    "emulator": "",
+    "log_level": "INF",
+    "freeze_timeout": 60,
+    "check_update": true,
+    "package": "com.erolabs.kms.muvluvgg",
+    "activity": "com.erolabs.kms.muvluvgg/com.kms.muvluv.UnityPlayerActivityOverride"
+}

@@ -1,0 +1,192 @@
+{
+    // ============================================================
+    // 模拟战出击：完成每日任务「累计完成任意关卡1次」「任意关卡挑战1次」「累计讨伐3个任意敌人」
+    // 勾选分支按：主分支、左上、右上、左下、右下执行，未开放入口自动跳过。
+    // 主分支按配置最多20关；属性分支读每日次数，战败停止，全部处理完回首页。
+    // ============================================================
+
+    // 空选择 → Sim_Finish；已在分支页 → Sim_SelectNext；其他页面 → Sim_RecoverHome。
+    "Sim_Run": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "SimPlan",
+        "next": ["[JumpBack]Popup_Interrupt", "[Anchor]Sim_RecoverHome"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    "Sim_RecoverHome": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "RecoverHome",
+        "next": ["[JumpBack]Popup_Interrupt", "Sim_ToLevel"],
+        "timeout": 20000,
+        "on_error": ["Resume_Sim"]
+    },
+
+    "Sim_ToLevel": {
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[JumpBack]Popup_Close",
+            "[JumpBack]Popup_CloseBtn",
+            "Sim_OnLevelPage",
+            "[JumpBack]Level_ClickTab",
+            "[JumpBack]Common_Back"
+        ],
+        "timeout": 15000,
+        "on_error": ["Resume_Sim"]
+    },
+
+    // 只认关卡列表页卡片区的「主线关卡」（详情页顶部也有同名标题）
+    "Sim_OnLevelPage": {
+        "recognition": "OCR",
+        "roi": [700, 250, 360, 110],
+        "expected": "^主线关卡$",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Sim_ClickSim"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    "Sim_ClickSim": {
+        "recognition": "OCR",
+        "roi": [640, 340, 440, 200],
+        "expected": "^模拟战斗$",
+        "action": "Click",
+        "target": [830, 445],
+        "post_delay": 3000,
+        "timeout": 12000,
+        "next": ["[JumpBack]Popup_Interrupt", "Sim_SelectNext"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    // 验证进入关卡页后先看剩余次数。0 次直接返回分支列表。
+    "Sim_SelectNext": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "SimSelectBranch",
+        "next": ["[JumpBack]Popup_Interrupt", "[Anchor]Sim_ClickStage"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    "Sim_ClickStage": {
+        "recognition": "OCR",
+        "roi": [940, 560, 340, 160],
+        "expected": "出击准备",
+        "action": "Click",
+        "target": [1160, 668],
+        "post_delay": 3000,
+        "timeout": 15000,
+        "next": ["[JumpBack]Popup_Interrupt", "Sim_TeamSetup"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    // 每个分支独立配置：未勾选则沿用队伍；勾选后选择火力 / 防御 / 平衡。
+    // 队伍确认后 → Sim_ClickGo；次数用完或队伍不可用 → Sim_ReturnBranches。
+    "Sim_TeamSetup": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "SimPrepareTeam",
+        "custom_action_param": {"type": "default"},
+        "timeout": 60000,
+        "next": ["[JumpBack]Popup_Interrupt", "[Anchor]Sim_ClickGo"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    "Sim_ClickGo": {
+        "recognition": "OCR",
+        "roi": [940, 520, 340, 200],
+        "expected": "^出击$|一键编队",
+        "action": "Custom",
+        "custom_action": "SimSortie",
+        "timeout": 15000,
+        "next": ["[JumpBack]Popup_Interrupt", "Sim_NoResource", "Sim_VictoryNext", "Sim_SkipBattle"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    "Sim_NoResource": {
+        "recognition": "OCR",
+        "expected": "挑战次数不足",
+        "action": "Custom",
+        "custom_action": "SimNoResource",
+        "next": ["Sim_Finish"]
+    },
+
+    "Sim_SkipBattle": {
+        "recognition": "OCR",
+        "roi": [960, 0, 320, 150],
+        "expected": "SKIP",
+        "action": "Click",
+        "target": [1200, 68],
+        "post_delay": 4000,
+        "max_hit": 2000,
+        "timeout": 25000,
+        "next": ["[JumpBack]Popup_Interrupt", "Sim_VictoryNext", "Sim_SkipBattle"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    "Sim_VictoryNext": {
+        "recognition": "Or",
+        "any_of": [
+            {"recognition": "OCR", "roi": [680, 0, 600, 170], "expected": "VICTORY|DEFEAT|败北|失败|胜利"},
+            {"recognition": "OCR", "roi": [0, 560, 520, 160], "expected": "战斗报告"}
+        ],
+        "action": "Custom",
+        "custom_action": "SimBattleResult",
+        "max_hit": 100,
+        "timeout": 20000,
+        "next": ["[JumpBack]Popup_Interrupt", "Sim_ReturnBranches"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    "Sim_ResultVictory": {
+        "recognition": "Or",
+        "any_of": [
+            {"recognition": "OCR", "roi": [680, 0, 600, 165], "expected": "VICTORY|VIGTORY|CTORY|胜利"},
+            {"recognition": "TemplateMatch", "template": "sim/victory.png", "roi": [980, 0, 290, 150], "threshold": 0.8}
+        ]
+    },
+
+    // 已回分支 → Sim_SelectNext；继续本分支 → Sim_ClickStage；败北回首页 → Sim_ToLevel。
+    "Sim_ReturnBranches": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "SimReturnBranches",
+        "next": ["[JumpBack]Popup_Interrupt", "[Anchor]Sim_SelectNext"],
+        "on_error": ["Resume_Sim"]
+    },
+
+    // checkbox 的每个 case 分别覆盖独立节点，保证五项同时勾选不会互相覆盖。
+    "Sim_Limit": {"action": "Custom", "custom_action": "TaskSettings", "custom_action_param": {"main_limit": 1}},
+    "Sim_Option_main": {"enabled": false},
+    "Sim_Option_aggressive": {"enabled": false},
+    "Sim_Option_smart": {"enabled": false},
+    "Sim_Option_shy": {"enabled": false},
+    "Sim_Option_cute": {"enabled": false},
+
+    "Sim_Team_main": {"enabled": false, "action": "Custom", "custom_action": "AutoTeam", "custom_action_param": {"type": "power"}},
+    "Sim_Team_aggressive": {"enabled": false, "action": "Custom", "custom_action": "AutoTeam", "custom_action_param": {"type": "power"}},
+    "Sim_Team_smart": {"enabled": false, "action": "Custom", "custom_action": "AutoTeam", "custom_action_param": {"type": "power"}},
+    "Sim_Team_shy": {"enabled": false, "action": "Custom", "custom_action": "AutoTeam", "custom_action_param": {"type": "power"}},
+    "Sim_Team_cute": {"enabled": false, "action": "Custom", "custom_action": "AutoTeam", "custom_action_param": {"type": "power"}},
+
+    "Sim_Team_main_power": {"enabled": false},
+    "Sim_Team_main_defense": {"enabled": false},
+    "Sim_Team_main_balance": {"enabled": false},
+    "Sim_Team_aggressive_power": {"enabled": false},
+    "Sim_Team_aggressive_defense": {"enabled": false},
+    "Sim_Team_aggressive_balance": {"enabled": false},
+    "Sim_Team_smart_power": {"enabled": false},
+    "Sim_Team_smart_defense": {"enabled": false},
+    "Sim_Team_smart_balance": {"enabled": false},
+    "Sim_Team_shy_power": {"enabled": false},
+    "Sim_Team_shy_defense": {"enabled": false},
+    "Sim_Team_shy_balance": {"enabled": false},
+    "Sim_Team_cute_power": {"enabled": false},
+    "Sim_Team_cute_defense": {"enabled": false},
+    "Sim_Team_cute_balance": {"enabled": false},
+
+    "Sim_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome"]
+    }
+}

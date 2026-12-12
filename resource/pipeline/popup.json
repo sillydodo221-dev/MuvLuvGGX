@@ -1,0 +1,106 @@
+{
+    "Popup_Interrupt": {
+        "recognition": "Or",
+        "any_of": [
+            "Popup_NetworkError",
+            "Popup_DateChange",
+            "Popup_DailyCheckIn",
+            "Popup_FlashSale",
+            "Popup_LevelUp"
+        ],
+        "action": "Custom",
+        "custom_action": "DismissPopup",
+        "timeout": 200000
+    },
+    // 跨日 / 日期更新提示弹窗：点击确认后返回标题并清完签到弹窗恢复任务。
+    "Popup_DateChange": {
+        "recognition": "OCR",
+        "roi": [200, 140, 880, 440],
+        "expected": "日期已更新|日期已变更|日期变更|已更新日期|日期切换|已跨日|数据已更新.*返回标题|将返回标题界面",
+        "action": "DoNothing"
+    },
+    // 日常签到 / 登录奖励弹窗（跨日或进入主界面时弹出）：由 DismissPopup / Device.dismiss_popup 智能关闭。
+    // ROI 限制在上半屏 y<450，避开首页底部 y=450~600 轮播广告位。
+    "Popup_DailyCheckIn": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 450],
+        "expected": "每日签到|签到奖励|每月登录奖励|精选登录奖励|活动登录奖励|限时登录奖励|连续登录奖励|登录奖励|累计登录|精选登录|DAILY\\s*LOGIN|LOGIN\\s*BONUS",
+        "action": "DoNothing"
+    },
+    // 断线 / 连接超时 / 游戏内部错误弹窗：任意任务节点命中后直接重启游戏并恢复。
+    "Popup_NetworkError": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 720],
+        "expected": "网络连接错误|网络连接失败|连接失败|网络错误|网络异常|连接超时|请求超时|网络超时|通信超时|通信错误|连接已断开|无法连接|重新连接|再次连接|closed Stream|Cannot access|NullReference",
+        "action": "DoNothing"
+    },
+    // 升级提示与战斗报告里的静态「指挥官等级」标签严格区分。
+    // 战斗报告上「打满 5 次提升等级」的进度条也不是需要关闭 X 的弹窗。
+    "Popup_LevelUp": {
+        "recognition": "OCR",
+        "roi": [250, 100, 800, 480],
+        "expected": "LEVEL\\s*UP|RANK\\s*UP|^(?:(?:指挥官|采掘)?等级(?:提升|上升)|采掘升级)[!！。]*$",
+        "action": "DoNothing"
+    },
+    // ---------- 弹窗处理 ----------
+    // 登录奖励 / 签到 / 礼包 / 等级提升 / 活动公告：随时会冒出来挡在任务前面，
+    // 所以各任务主循环的 next 首位都挂了 [JumpBack]Popup_Close。
+    // 首页轮播广告位在 y=450~600，不能把那里的 PICKUP / 加成通行证
+    // 当成弹窗，否则会反复点开右上角菜单，阻断所有日常任务。
+    "Popup_Close": {
+        "recognition": "Or",
+        "any_of": ["Popup_FlashSale", "Popup_GenericTitle"],
+        "action": "Click",
+        "target": [1235, 42],
+        "post_delay": 1200
+    },
+
+    // FLASH SALE 会随机覆盖战斗报告、关卡等任意页面，不能只在首页检查。
+    // 标题 + 商品内容同时命中，避免首页左上角的 FLASH SALE 小图标误触。
+    "Popup_FlashSale": {
+        "recognition": "And",
+        "all_of": [
+            {"recognition": "OCR", "roi": [250, 140, 800, 170], "expected": "限时抢购|限时特惠|超值好物"},
+            {"recognition": "OCR", "roi": [350, 240, 750, 480], "expected": "特殊许可证|付费钻石|购买"}
+        ],
+        "action": "Click",
+        "target": [1235, 42],
+        "post_delay": 1200
+    },
+
+    "Popup_GenericTitle": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 450],
+        "expected": "每日签到|签到奖励|每月登录奖励|精选登录奖励|活动登录奖励|限时登录奖励|连续登录奖励|登录奖励|累计登录|精选登录|DAILY\\s*LOGIN|LOGIN\\s*BONUS|PICKUP|限时礼包|特惠礼包|超值礼包|新手礼包|成长礼包|^月卡$|^通行证$|活动公告|限时活动|^公告$|^新角色$|^卡池$|^更新内容$",
+        "action": "Click",
+        "target": [1235, 45],
+        "post_delay": 1500
+    },
+
+    // 带「关闭」字样的弹窗：直接点文本中心
+    "Popup_CloseBtn": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 720],
+        "expected": "^关闭$",
+        "action": "Click",
+        "post_delay": 1200
+    },
+
+    "Popup_Reward": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 720],
+        "expected": "获得了以下奖励",
+        "action": "Click",
+        "target": [640, 652],
+        "post_delay": 800
+    },
+
+    "Popup_Guide": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 720],
+        "expected": "皮可叮",
+        "action": "Click",
+        "target": [640, 190],
+        "post_delay": 600
+    }
+}

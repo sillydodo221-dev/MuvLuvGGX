@@ -1,0 +1,41 @@
+{
+    // ============================================================
+    // 战术演习（每日 5 次）：
+    //   · 第 1 次（今日还剩 5 次）不跳过战斗，自动打完结算；
+    //   · 剩下 4 次（今日还剩 4~1 次）全部点 SKIP 跳过战斗；
+    //   · 读到「今日还剩 0 次」退出并返回主界面。
+    // ============================================================
+
+    "Exercise_Task": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "RecoverHome",
+        "next": ["[JumpBack]Popup_Interrupt", "Exercise_Run"],
+        "timeout": 20000,
+        "on_error": ["Resume_Exercise"]
+    },
+
+    "Exercise_Run": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ExerciseRun",
+        "timeout": 600000,
+        "next": ["[JumpBack]Popup_Interrupt", "Exercise_Finish"],
+        "on_error": ["Resume_Exercise"]
+    },
+
+    // 保留此配置节点供 interface.json「一键配队」下拉覆盖，由 ExerciseRun 读取。
+    "Exercise_TeamSetup": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "AutoTeam",
+        "custom_action_param": {"type": "default"},
+        "timeout": 60000
+    },
+
+    "Exercise_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome"]
+    }
+}

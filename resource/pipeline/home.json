@@ -1,0 +1,26 @@
+{
+    // 统一收尾：Agent 负责按当前页面找路，最后的 Pipeline 再独立确认一次。
+    "Task_ReturnHome": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ReturnHome",
+        "next": ["[JumpBack]Popup_Interrupt", "Home_Verified"],
+        "timeout": 10000
+    },
+    "Home_Verified": {
+        "recognition": "And",
+        "all_of": [
+            {"recognition": "OCR", "roi": [0, 0, 700, 130], "expected": "总战力|RANK"},
+            {"recognition": "OCR", "roi": [380, 625, 900, 95], "expected": "首页|社团|剧情|关卡"},
+            {"recognition": "OCR", "roi": [1130, 110, 150, 300], "expected": "礼物|任务|好友"}
+        ],
+        "action": "DoNothing"
+    },
+    "Home_TopButton": {
+        "recognition": "TemplateMatch",
+        "template": "nav_home.png",
+        "roi": [1030, 0, 125, 85],
+        "threshold": 0.8,
+        "action": "DoNothing"
+    }
+}

@@ -1,0 +1,1645 @@
+{
+    "interface_version": 2,
+    "icon": "resource/ui/pink.png",
+    "languages": {
+        "zh_cn": "resource/locales/interface/zh_cn.json",
+        "zh_tw": "resource/locales/interface/zh_tw.json",
+        "en_us": "resource/locales/interface/en_us.json",
+        "ja_jp": "resource/locales/interface/ja_jp.json",
+        "ko_kr": "resource/locales/interface/ko_kr.json"
+    },
+    "name": "MuvLuvGGX",
+    "label": "Muv-Luv GG X 助手",
+    "version": "0.1.7",
+    "title": "Muv-Luv GG X 助手 v0.1.7",
+    "github": "https://github.com/sillydodo221-dev/MuvLuvGGX",
+    "url": "https://github.com/sillydodo221-dev/MuvLuvGGX",
+    "description": "《Muv-Luv Girls Garden X》的本地自动化助手，MaaFramework 内核 + MFAAvalonia 界面。\n\n日常链路：启动 → 采掘 → 课外活动 → 角色强化 → 模拟战 → 排行榜 → 压制战 → 学园约会 →（可选）迷宫 → 战术演习 → 每日一键领取。\n\n全任务内置断线 / 连接超时 / 加载转圈 / 画面静止 60 秒自动重启恢复与跨日签到弹窗自动处理。\n模拟器或真机，1280×720 横屏。\n\n个人学习用途，与官方无关联，使用风险自负。",
+    "license": "MIT",
+    "welcome": "# 使用前必读\n\n本工具是非官方的本地自动化助手。使用前请查阅 EROLABS 用户协议。\n\n- 支持 EROLABS 安卓版，需要简体中文、1280×720 横屏和 ADB 调试。\n- Windows 便携包已内置 Python 运行环境与依赖，解压后直接双击 Muv-Luv.exe 即可使用。\n- 项目有权授权的代码与配置采用 MIT。第三方组件及图标的许可范围见 THIRD_PARTY.md。",
+    "agent": {
+        "child_exec": "python",
+        "child_args": [
+            "agent/main.py"
+        ]
+    },
+    "controller": [
+        {
+            "name": "Adb",
+            "label": "通用 ADB（兼容截图）",
+            "description": "雷电、夜神、BlueStacks、逍遥、MuMu 和真机均可选用。使用标准 ADB 编码截图，避免部分模拟器专用截图出现花屏。请设为 1280×720 横屏。",
+            "type": "Adb",
+            "adb": {"screencap": 2},
+            "display_short_side": 720
+        },
+        {
+            "name": "MuMuFast",
+            "label": "MuMu 高速截图",
+            "description": "仅用于支持专用截图的 MuMu。连接失败或实时视图花屏时，请切回通用 ADB 并重新连接。",
+            "type": "Adb",
+            "adb": {"screencap": 64},
+            "display_short_side": 720
+        }
+    ],
+    "resource": [
+        {
+            "name": "Official",
+            "label": "通用资源",
+            "path": [
+                "resource"
+            ],
+            "controller": [
+                "Adb",
+                "MuMuFast"
+            ]
+        }
+    ],
+    "task": [
+        {
+            "name": "游戏启动",
+            "label": "游戏启动",
+            "icon": "resource/ui/icons/launch.png",
+            "entry": "Game_Launch",
+            "default_check": true,
+            "description": "冷启动游戏并进入主界面，跑其他任务前先跑它。会过掉启动注意事项、登录公告和标题界面，点不中自动重试。下方可切换服务器或世界，默认保持当前区服。",
+            "option": [
+                "区服选择"
+            ]
+        },
+        {
+            "name": "采掘领取",
+            "label": "采掘领取",
+            "icon": "resource/ui/icons/dig.png",
+            "entry": "Dig_Claim",
+            "default_check": true,
+            "description": "主界面右下角采掘小车，领收益后关闭。开启「领取钻石采掘」后会展开次数选择（1~3 次，每日上限 3 次，首次通常 0 钻，之后每次 50 钻）；关闭则只领免费收益。",
+            "option": [
+                "领取钻石采掘"
+            ]
+        },
+        {
+            "name": "课外活动",
+            "label": "课外活动",
+            "icon": "resource/ui/icons/activity.png",
+            "entry": "Activity_Do",
+            "default_check": true,
+            "description": "关卡页进课外活动，先领已完成奖励，再发起新的批量活动。"
+        },
+        {
+            "name": "角色强化",
+            "label": "角色强化",
+            "icon": "resource/ui/icons/enhance.png",
+            "entry": "Enhance_Char",
+            "default_check": true,
+            "description": "学员 → 等级链接 → 一键强化，全队等级 +1。材料不够时按钮不可点，会直接返回主界面。"
+        },
+        {
+            "name": "模拟战",
+            "label": "模拟战",
+            "icon": "resource/ui/icons/sim.png",
+            "entry": "Sim_Run",
+            "default_check": true,
+            "description": "按主分支、左上、右上、左下、右下执行。主分支可选推1～20关；下方四个分支自动读取每日剩余次数，刷完为止。战败或未确认胜利就结束当前分支，继续其它已勾选分支。每个分支可独立勾选战前一键编队，并选择火力、防御或平衡。未开放或无可用编队时跳过并记录原因，全部处理完回首页。",
+            "option": [
+                "模拟战分支"
+            ]
+        },
+        {
+            "name": "主线推关",
+            "label": "主线推关",
+            "icon": "resource/ui/icons/quest.png",
+            "entry": "Quest_Main",
+            "default_check": false,
+            "description": "自动推进主线：剧情关自动加速播放、战斗关出击并 SKIP，按所选次数连续推进；结算后优先在主线页直接进入下一关；页面未刷新时才退出重进。下方可配置推关次数与战前一键编队。",
+            "option": [
+                "推关次数",
+                "主线一键编队"
+            ]
+        },
+        {
+            "name": "排行榜领取",
+            "label": "排行榜领取",
+            "icon": "resource/ui/icons/rank.png",
+            "entry": "Rank_Claim",
+            "default_check": true,
+            "description": "关卡页进排行榜，批量领取排名奖励。"
+        },
+        {
+            "name": "压制战",
+            "label": "压制战",
+            "icon": "resource/ui/icons/group.png",
+            "entry": "Group_Task",
+            "default_check": true,
+            "description": "可勾选前半战正式制压、后半战发起挑战和救援，每个分支独立设置一键编队。前半战可选 EASY、NORMAL 或 HARD。只运行当前阶段中可用且有次数的已选分支，最后检查活动奖励并回首页。",
+            "option": [
+                "压制战分支"
+            ]
+        },
+        {
+            "name": "学园约会",
+            "label": "学园约会（测试版）",
+            "icon": "resource/ui/icons/date.png",
+            "entry": "Date_Task",
+            "default_check": false,
+            "description": "【测试版】主界面 → 学员 → 学园场景：因单个角色每日限约 1 次，可按顺位最多预设 5 个目标角色；脚本进入约会主页后扫描各校区「登场学员」圆形头像，依序定位预设角色所在校区并点击对应头像，未指定或未登场的剩余次数按粉心优先自动检测其他角色。剧情自动快进、分支随机选，结束后自动处理「LEVEL UP 好感度」与 Tweety 弹窗（支持滚到底选留言及纯浏览两版）。",
+            "option": [
+                "约会次数",
+                "约会角色1",
+                "约会角色2",
+                "约会角色3",
+                "约会角色4",
+                "约会角色5"
+            ]
+        },
+        {
+            "name": "迷宫探索",
+            "label": "迷宫探索",
+            "icon": "resource/ui/icons/maze.png",
+            "entry": "Maze_Task",
+            "default_check": false,
+            "description": "自动刷迷宫：选区域、选遗物、决定路线、跳过战斗、结算后进商店，然后接下一轮。有人血量低于阈值时优先休息。商店分两块：两个技能报告下拉选了材料会先按固定位置兑换（技能报告I 每日限购、技能报告II 每日限购），兑换完如果还有剩余龙宫矿会自动继续检测并升级未满级的基建（类型装备 / 采掘 / 圣遗物）；全部留「不兑换」时则直接升级基建。支持勾选战前一键编队。",
+            "option": [
+                "迷宫难度",
+                "探索次数",
+                "血量阈值",
+                "迷宫一键编队",
+                "每日兑换·技能报告I",
+                "每日兑换·技能报告II",
+                "每日兑换·磁盘（未开放）",
+                "每日兑换·单元（未开放）"
+            ]
+        },
+        {
+            "name": "战术演习",
+            "label": "战术演习",
+            "icon": "resource/ui/icons/exercise.png",
+            "entry": "Exercise_Task",
+            "default_check": false,
+            "description": "主界面 → 关卡页「战术演习」→ 每日 5 次：第 1 次完整战斗结算，剩下 4 次自动点 SKIP 跳过战斗，打到 0 次退出回主界面。支持勾选战前一键编队。",
+            "option": [
+                "演习一键编队"
+            ]
+        },
+        {
+            "name": "每日一键领取",
+            "label": "每日一键领取",
+            "icon": "resource/ui/icons/daily.png",
+            "entry": "Daily_ClaimAll",
+            "default_check": true,
+            "description": "放在最后。先补掉没完成的每日任务（招募、约会、兑换所跳过），再依次检测每日、每周、成就页签：有亮粉批量领取则领，全部完成或不可领直接切下一页，不撞墙。"
+        }
+    ],
+    "option": {
+        "压制战分支": {
+            "type": "checkbox",
+            "label": "压制战分支",
+            "description": "勾选要运行的分支，每个分支可独立启用一键编队。后半战先发起挑战，再处理救援。全部取消则只检测次数并检查奖励。",
+            "default_case": ["first"],
+            "cases": [
+                {"name": "first", "label": "前半战正式制压", "option": ["压制战编队·first", "压制战前半战难度"], "pipeline_override": {"Group_Branch_first": {"enabled": true}}},
+                {"name": "challenge", "label": "后半战发起挑战", "option": ["压制战编队·challenge"], "pipeline_override": {"Group_Branch_challenge": {"enabled": true}}},
+                {"name": "rescue", "label": "后半战救援", "option": ["压制战编队·rescue"], "pipeline_override": {"Group_Branch_rescue": {"enabled": true}}}
+            ]
+        },
+        "压制战编队·first": {
+            "type": "checkbox",
+            "label": "前半战一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["压制战编队方式·first"], "pipeline_override": {"Group_Team_first": {"enabled": true}}}
+            ]
+        },
+        "压制战编队方式·first": {
+            "type": "select",
+            "label": "前半战配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Group_Team_first_power": {"enabled": true}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Group_Team_first_defense": {"enabled": true}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Group_Team_first_balance": {"enabled": true}}}
+            ]
+        },
+        "压制战编队·challenge": {
+            "type": "checkbox",
+            "label": "挑战一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["压制战编队方式·challenge"], "pipeline_override": {"Group_Team_challenge": {"enabled": true}}}
+            ]
+        },
+        "压制战编队方式·challenge": {
+            "type": "select",
+            "label": "挑战配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Group_Team_challenge_power": {"enabled": true}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Group_Team_challenge_defense": {"enabled": true}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Group_Team_challenge_balance": {"enabled": true}}}
+            ]
+        },
+        "压制战编队·rescue": {
+            "type": "checkbox",
+            "label": "救援一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["压制战编队方式·rescue"], "pipeline_override": {"Group_Team_rescue": {"enabled": true}}}
+            ]
+        },
+        "压制战编队方式·rescue": {
+            "type": "select",
+            "label": "救援配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Group_Team_rescue_power": {"enabled": true}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Group_Team_rescue_defense": {"enabled": true}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Group_Team_rescue_balance": {"enabled": true}}}
+            ]
+        },
+        "压制战前半战难度": {
+            "type": "select",
+            "label": "前半战难度",
+            "default_case": "EASY",
+            "cases": [
+                {"name": "EASY", "label": "EASY（简单）", "pipeline_override": {"Group_Difficulty_EASY": {"enabled": true}}},
+                {"name": "NORMAL", "label": "NORMAL（普通）", "pipeline_override": {"Group_Difficulty_NORMAL": {"enabled": true}}},
+                {"name": "HARD", "label": "HARD（困难）", "pipeline_override": {"Group_Difficulty_HARD": {"enabled": true}}}
+            ]
+        },
+        // 学园约会：次数（每日上限 5）与角色头像定位目标
+        "约会次数": {
+            "type": "select",
+            "label": "约会次数",
+            "description": "本次最多约几次（游戏每日上限 5 次，脚本会先读「今日剩余次数」再取较小值）。",
+            "default_case": "5 次",
+            "cases": [
+                {"name": "1 次", "pipeline_override": {"Date_Task": {"custom_action_param": {"times": 1}}}},
+                {"name": "2 次", "pipeline_override": {"Date_Task": {"custom_action_param": {"times": 2}}}},
+                {"name": "3 次", "pipeline_override": {"Date_Task": {"custom_action_param": {"times": 3}}}},
+                {"name": "4 次", "pipeline_override": {"Date_Task": {"custom_action_param": {"times": 4}}}},
+                {"name": "5 次", "pipeline_override": {"Date_Task": {"custom_action_param": {"times": 5}}}}
+            ]
+        },
+        "约会角色1": {
+            "type": "select",
+            "label": "约会角色 1",
+            "description": "第 1 顺位约会目标（单个角色每日只能约会 1 次；选「自动（不指定）」则按粉心优先自动识别剩余角色）。",
+            "default_case": "自动（不指定）",
+            "cases": [
+                {"name": "自动（不指定）", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": ""}}}},
+                {"name": "桃园梅露", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "桃园梅露"}}}},
+                {"name": "芙露特·梅尔维", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "芙露特·梅尔维"}}}},
+                {"name": "莉莉亚·奥利恩", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "莉莉亚·奥利恩"}}}},
+                {"name": "鸣泷七彩", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "鸣泷七彩"}}}},
+                {"name": "一条白奈", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "一条白奈"}}}},
+                {"name": "刘翠兰", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "刘翠兰"}}}},
+                {"name": "菲·德雷泽", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "菲·德雷泽"}}}},
+                {"name": "凯特·福尼尔", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "凯特·福尼尔"}}}},
+                {"name": "蕾拉·詹金斯", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "蕾拉·詹金斯"}}}},
+                {"name": "莉莉·拉瓦", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "莉莉·拉瓦"}}}},
+                {"name": "埃维·莱纳哈特", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "埃维·莱纳哈特"}}}},
+                {"name": "蕾薇尔·布莱特", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "蕾薇尔·布莱特"}}}},
+                {"name": "鉴纯夏", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "鉴纯夏"}}}},
+                {"name": "珠瀬壬姬", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "珠瀬壬姬"}}}},
+                {"name": "御剑冥夜", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "御剑冥夜"}}}},
+                {"name": "黑森萝拉", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "黑森萝拉"}}}},
+                {"name": "朱莉·史黛西", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "朱莉·史黛西"}}}},
+                {"name": "樋向心香", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "樋向心香"}}}},
+                {"name": "诺埃尔·阿鲁埃", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "诺埃尔·阿鲁埃"}}}},
+                {"name": "塔奇雅娜·德罗兹多娃", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "塔奇雅娜·德罗兹多娃"}}}},
+                {"name": "哈丽特·米尔斯", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "哈丽特·米尔斯"}}}},
+                {"name": "罗茜·修斯", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "罗茜·修斯"}}}},
+                {"name": "米莉亚姆·海沃德", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "米莉亚姆·海沃德"}}}},
+                {"name": "朽叶拉米", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "朽叶拉米"}}}},
+                {"name": "月之濑千佑留", "pipeline_override": {"Date_Character_1": {"custom_action_param": {"character": "月之濑千佑留"}}}}
+            ]
+        },
+        "约会角色2": {
+            "type": "select",
+            "label": "约会角色 2",
+            "description": "第 2 顺位约会目标（单个角色每日只能约会 1 次；选「自动（不指定）」则按粉心优先自动识别剩余角色）。",
+            "default_case": "自动（不指定）",
+            "cases": [
+                {"name": "自动（不指定）", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": ""}}}},
+                {"name": "桃园梅露", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "桃园梅露"}}}},
+                {"name": "芙露特·梅尔维", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "芙露特·梅尔维"}}}},
+                {"name": "莉莉亚·奥利恩", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "莉莉亚·奥利恩"}}}},
+                {"name": "鸣泷七彩", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "鸣泷七彩"}}}},
+                {"name": "一条白奈", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "一条白奈"}}}},
+                {"name": "刘翠兰", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "刘翠兰"}}}},
+                {"name": "菲·德雷泽", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "菲·德雷泽"}}}},
+                {"name": "凯特·福尼尔", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "凯特·福尼尔"}}}},
+                {"name": "蕾拉·詹金斯", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "蕾拉·詹金斯"}}}},
+                {"name": "莉莉·拉瓦", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "莉莉·拉瓦"}}}},
+                {"name": "埃维·莱纳哈特", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "埃维·莱纳哈特"}}}},
+                {"name": "蕾薇尔·布莱特", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "蕾薇尔·布莱特"}}}},
+                {"name": "鉴纯夏", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "鉴纯夏"}}}},
+                {"name": "珠瀬壬姬", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "珠瀬壬姬"}}}},
+                {"name": "御剑冥夜", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "御剑冥夜"}}}},
+                {"name": "黑森萝拉", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "黑森萝拉"}}}},
+                {"name": "朱莉·史黛西", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "朱莉·史黛西"}}}},
+                {"name": "樋向心香", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "樋向心香"}}}},
+                {"name": "诺埃尔·阿鲁埃", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "诺埃尔·阿鲁埃"}}}},
+                {"name": "塔奇雅娜·德罗兹多娃", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "塔奇雅娜·德罗兹多娃"}}}},
+                {"name": "哈丽特·米尔斯", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "哈丽特·米尔斯"}}}},
+                {"name": "罗茜·修斯", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "罗茜·修斯"}}}},
+                {"name": "米莉亚姆·海沃德", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "米莉亚姆·海沃德"}}}},
+                {"name": "朽叶拉米", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "朽叶拉米"}}}},
+                {"name": "月之濑千佑留", "pipeline_override": {"Date_Character_2": {"custom_action_param": {"character": "月之濑千佑留"}}}}
+            ]
+        },
+        "约会角色3": {
+            "type": "select",
+            "label": "约会角色 3",
+            "description": "第 3 顺位约会目标（单个角色每日只能约会 1 次；选「自动（不指定）」则按粉心优先自动识别剩余角色）。",
+            "default_case": "自动（不指定）",
+            "cases": [
+                {"name": "自动（不指定）", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": ""}}}},
+                {"name": "桃园梅露", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "桃园梅露"}}}},
+                {"name": "芙露特·梅尔维", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "芙露特·梅尔维"}}}},
+                {"name": "莉莉亚·奥利恩", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "莉莉亚·奥利恩"}}}},
+                {"name": "鸣泷七彩", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "鸣泷七彩"}}}},
+                {"name": "一条白奈", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "一条白奈"}}}},
+                {"name": "刘翠兰", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "刘翠兰"}}}},
+                {"name": "菲·德雷泽", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "菲·德雷泽"}}}},
+                {"name": "凯特·福尼尔", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "凯特·福尼尔"}}}},
+                {"name": "蕾拉·詹金斯", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "蕾拉·詹金斯"}}}},
+                {"name": "莉莉·拉瓦", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "莉莉·拉瓦"}}}},
+                {"name": "埃维·莱纳哈特", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "埃维·莱纳哈特"}}}},
+                {"name": "蕾薇尔·布莱特", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "蕾薇尔·布莱特"}}}},
+                {"name": "鉴纯夏", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "鉴纯夏"}}}},
+                {"name": "珠瀬壬姬", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "珠瀬壬姬"}}}},
+                {"name": "御剑冥夜", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "御剑冥夜"}}}},
+                {"name": "黑森萝拉", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "黑森萝拉"}}}},
+                {"name": "朱莉·史黛西", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "朱莉·史黛西"}}}},
+                {"name": "樋向心香", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "樋向心香"}}}},
+                {"name": "诺埃尔·阿鲁埃", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "诺埃尔·阿鲁埃"}}}},
+                {"name": "塔奇雅娜·德罗兹多娃", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "塔奇雅娜·德罗兹多娃"}}}},
+                {"name": "哈丽特·米尔斯", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "哈丽特·米尔斯"}}}},
+                {"name": "罗茜·修斯", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "罗茜·修斯"}}}},
+                {"name": "米莉亚姆·海沃德", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "米莉亚姆·海沃德"}}}},
+                {"name": "朽叶拉米", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "朽叶拉米"}}}},
+                {"name": "月之濑千佑留", "pipeline_override": {"Date_Character_3": {"custom_action_param": {"character": "月之濑千佑留"}}}}
+            ]
+        },
+        "约会角色4": {
+            "type": "select",
+            "label": "约会角色 4",
+            "description": "第 4 顺位约会目标（单个角色每日只能约会 1 次；选「自动（不指定）」则按粉心优先自动识别剩余角色）。",
+            "default_case": "自动（不指定）",
+            "cases": [
+                {"name": "自动（不指定）", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": ""}}}},
+                {"name": "桃园梅露", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "桃园梅露"}}}},
+                {"name": "芙露特·梅尔维", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "芙露特·梅尔维"}}}},
+                {"name": "莉莉亚·奥利恩", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "莉莉亚·奥利恩"}}}},
+                {"name": "鸣泷七彩", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "鸣泷七彩"}}}},
+                {"name": "一条白奈", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "一条白奈"}}}},
+                {"name": "刘翠兰", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "刘翠兰"}}}},
+                {"name": "菲·德雷泽", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "菲·德雷泽"}}}},
+                {"name": "凯特·福尼尔", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "凯特·福尼尔"}}}},
+                {"name": "蕾拉·詹金斯", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "蕾拉·詹金斯"}}}},
+                {"name": "莉莉·拉瓦", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "莉莉·拉瓦"}}}},
+                {"name": "埃维·莱纳哈特", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "埃维·莱纳哈特"}}}},
+                {"name": "蕾薇尔·布莱特", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "蕾薇尔·布莱特"}}}},
+                {"name": "鉴纯夏", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "鉴纯夏"}}}},
+                {"name": "珠瀬壬姬", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "珠瀬壬姬"}}}},
+                {"name": "御剑冥夜", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "御剑冥夜"}}}},
+                {"name": "黑森萝拉", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "黑森萝拉"}}}},
+                {"name": "朱莉·史黛西", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "朱莉·史黛西"}}}},
+                {"name": "樋向心香", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "樋向心香"}}}},
+                {"name": "诺埃尔·阿鲁埃", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "诺埃尔·阿鲁埃"}}}},
+                {"name": "塔奇雅娜·德罗兹多娃", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "塔奇雅娜·德罗兹多娃"}}}},
+                {"name": "哈丽特·米尔斯", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "哈丽特·米尔斯"}}}},
+                {"name": "罗茜·修斯", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "罗茜·修斯"}}}},
+                {"name": "米莉亚姆·海沃德", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "米莉亚姆·海沃德"}}}},
+                {"name": "朽叶拉米", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "朽叶拉米"}}}},
+                {"name": "月之濑千佑留", "pipeline_override": {"Date_Character_4": {"custom_action_param": {"character": "月之濑千佑留"}}}}
+            ]
+        },
+        "约会角色5": {
+            "type": "select",
+            "label": "约会角色 5",
+            "description": "第 5 顺位约会目标（单个角色每日只能约会 1 次；选「自动（不指定）」则按粉心优先自动识别剩余角色）。",
+            "default_case": "自动（不指定）",
+            "cases": [
+                {"name": "自动（不指定）", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": ""}}}},
+                {"name": "桃园梅露", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "桃园梅露"}}}},
+                {"name": "芙露特·梅尔维", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "芙露特·梅尔维"}}}},
+                {"name": "莉莉亚·奥利恩", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "莉莉亚·奥利恩"}}}},
+                {"name": "鸣泷七彩", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "鸣泷七彩"}}}},
+                {"name": "一条白奈", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "一条白奈"}}}},
+                {"name": "刘翠兰", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "刘翠兰"}}}},
+                {"name": "菲·德雷泽", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "菲·德雷泽"}}}},
+                {"name": "凯特·福尼尔", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "凯特·福尼尔"}}}},
+                {"name": "蕾拉·詹金斯", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "蕾拉·詹金斯"}}}},
+                {"name": "莉莉·拉瓦", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "莉莉·拉瓦"}}}},
+                {"name": "埃维·莱纳哈特", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "埃维·莱纳哈特"}}}},
+                {"name": "蕾薇尔·布莱特", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "蕾薇尔·布莱特"}}}},
+                {"name": "鉴纯夏", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "鉴纯夏"}}}},
+                {"name": "珠瀬壬姬", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "珠瀬壬姬"}}}},
+                {"name": "御剑冥夜", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "御剑冥夜"}}}},
+                {"name": "黑森萝拉", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "黑森萝拉"}}}},
+                {"name": "朱莉·史黛西", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "朱莉·史黛西"}}}},
+                {"name": "樋向心香", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "樋向心香"}}}},
+                {"name": "诺埃尔·阿鲁埃", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "诺埃尔·阿鲁埃"}}}},
+                {"name": "塔奇雅娜·德罗兹多娃", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "塔奇雅娜·德罗兹多娃"}}}},
+                {"name": "哈丽特·米尔斯", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "哈丽特·米尔斯"}}}},
+                {"name": "罗茜·修斯", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "罗茜·修斯"}}}},
+                {"name": "米莉亚姆·海沃德", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "米莉亚姆·海沃德"}}}},
+                {"name": "朽叶拉米", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "朽叶拉米"}}}},
+                {"name": "月之濑千佑留", "pipeline_override": {"Date_Character_5": {"custom_action_param": {"character": "月之濑千佑留"}}}}
+            ]
+        },
+        "模拟战分支": {
+            "type": "checkbox",
+            "label": "模拟战分支",
+            "description": "勾选要运行的分支，每个分支可独立启用一键编队。按主分支、左上、右上、左下、右下执行。主分支按配置推关，其余分支刷每日剩余次数。战败停止当前分支，未开放自动跳过。",
+            "default_case": ["main"],
+            "cases": [
+                {"name": "main", "label": "全属性（主分支）", "option": ["模拟战编队·main", "模拟战主分支推关次数"], "pipeline_override": {"Sim_Option_main": {"enabled": true}}},
+                {"name": "aggressive", "label": "勇猛（左上）", "option": ["模拟战编队·aggressive"], "pipeline_override": {"Sim_Option_aggressive": {"enabled": true}}},
+                {"name": "smart", "label": "聪慧（右上）", "option": ["模拟战编队·smart"], "pipeline_override": {"Sim_Option_smart": {"enabled": true}}},
+                {"name": "shy", "label": "害羞（左下）", "option": ["模拟战编队·shy"], "pipeline_override": {"Sim_Option_shy": {"enabled": true}}},
+                {"name": "cute", "label": "可爱（右下）", "option": ["模拟战编队·cute"], "pipeline_override": {"Sim_Option_cute": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队·main": {
+            "type": "checkbox",
+            "label": "全属性一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["模拟战编队方式·main"], "pipeline_override": {"Sim_Team_main": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队方式·main": {
+            "type": "select",
+            "label": "全属性配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Sim_Team_main_power": {"enabled": true}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Sim_Team_main_defense": {"enabled": true}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Sim_Team_main_balance": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队·aggressive": {
+            "type": "checkbox",
+            "label": "勇猛一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["模拟战编队方式·aggressive"], "pipeline_override": {"Sim_Team_aggressive": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队方式·aggressive": {
+            "type": "select",
+            "label": "勇猛配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Sim_Team_aggressive_power": {"enabled": true}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Sim_Team_aggressive_defense": {"enabled": true}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Sim_Team_aggressive_balance": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队·smart": {
+            "type": "checkbox",
+            "label": "聪慧一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["模拟战编队方式·smart"], "pipeline_override": {"Sim_Team_smart": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队方式·smart": {
+            "type": "select",
+            "label": "聪慧配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Sim_Team_smart_power": {"enabled": true}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Sim_Team_smart_defense": {"enabled": true}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Sim_Team_smart_balance": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队·shy": {
+            "type": "checkbox",
+            "label": "害羞一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["模拟战编队方式·shy"], "pipeline_override": {"Sim_Team_shy": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队方式·shy": {
+            "type": "select",
+            "label": "害羞配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Sim_Team_shy_power": {"enabled": true}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Sim_Team_shy_defense": {"enabled": true}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Sim_Team_shy_balance": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队·cute": {
+            "type": "checkbox",
+            "label": "可爱一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["模拟战编队方式·cute"], "pipeline_override": {"Sim_Team_cute": {"enabled": true}}}
+            ]
+        },
+        "模拟战编队方式·cute": {
+            "type": "select",
+            "label": "可爱配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Sim_Team_cute_power": {"enabled": true}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Sim_Team_cute_defense": {"enabled": true}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Sim_Team_cute_balance": {"enabled": true}}}
+            ]
+        },
+        "模拟战主分支推关次数": {
+            "type": "select",
+            "label": "主分支 · 推关次数",
+            "description": "本次最多推几关，1～20关可选。战败或未确认胜利立即停止当前分支；其余分支继续。",
+            "default_case": "1",
+            "cases": [
+                {"name": "1", "label": "1 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 1}}}},
+                {"name": "2", "label": "2 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 2}}}},
+                {"name": "3", "label": "3 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 3}}}},
+                {"name": "4", "label": "4 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 4}}}},
+                {"name": "5", "label": "5 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 5}}}},
+                {"name": "6", "label": "6 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 6}}}},
+                {"name": "7", "label": "7 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 7}}}},
+                {"name": "8", "label": "8 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 8}}}},
+                {"name": "9", "label": "9 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 9}}}},
+                {"name": "10", "label": "10 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 10}}}},
+                {"name": "11", "label": "11 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 11}}}},
+                {"name": "12", "label": "12 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 12}}}},
+                {"name": "13", "label": "13 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 13}}}},
+                {"name": "14", "label": "14 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 14}}}},
+                {"name": "15", "label": "15 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 15}}}},
+                {"name": "16", "label": "16 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 16}}}},
+                {"name": "17", "label": "17 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 17}}}},
+                {"name": "18", "label": "18 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 18}}}},
+                {"name": "19", "label": "19 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 19}}}},
+                {"name": "20", "label": "20 关", "pipeline_override": {"Sim_Limit": {"custom_action_param": {"main_limit": 20}}}}
+            ]
+        },
+        // 统一的一键编队模板（与模拟战、压制战完全一致）：默认不勾选，启用后展开配队方式下拉
+        "主线一键编队": {
+            "type": "checkbox",
+            "label": "战前一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["主线配队方式"], "pipeline_override": {}}
+            ]
+        },
+        "主线配队方式": {
+            "type": "select",
+            "label": "主线配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Quest_TeamSetup": {"custom_action_param": {"type": "power"}}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Quest_TeamSetup": {"custom_action_param": {"type": "defense"}}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Quest_TeamSetup": {"custom_action_param": {"type": "balance"}}}}
+            ]
+        },
+        "迷宫一键编队": {
+            "type": "checkbox",
+            "label": "战前一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["迷宫配队方式"], "pipeline_override": {}}
+            ]
+        },
+        "迷宫配队方式": {
+            "type": "select",
+            "label": "迷宫配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Maze_Team": {"custom_action_param": {"type": "power"}}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Maze_Team": {"custom_action_param": {"type": "defense"}}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Maze_Team": {"custom_action_param": {"type": "balance"}}}}
+            ]
+        },
+        "演习一键编队": {
+            "type": "checkbox",
+            "label": "战前一键编队",
+            "default_case": [],
+            "cases": [
+                {"name": "enabled", "label": "启用", "option": ["演习配队方式"], "pipeline_override": {}}
+            ]
+        },
+        "演习配队方式": {
+            "type": "select",
+            "label": "演习配队方式",
+            "default_case": "power",
+            "cases": [
+                {"name": "power", "label": "火力", "pipeline_override": {"Exercise_TeamSetup": {"custom_action_param": {"type": "power"}}}},
+                {"name": "defense", "label": "防御", "pipeline_override": {"Exercise_TeamSetup": {"custom_action_param": {"type": "defense"}}}},
+                {"name": "balance", "label": "平衡", "pipeline_override": {"Exercise_TeamSetup": {"custom_action_param": {"type": "balance"}}}}
+            ]
+        },
+        "区服选择": {
+            "type": "select",
+            "label": "区服",
+            "description": "默认不切换。选了才在标题界面切服务器（Asia / US）或世界（世界01-01 至 02-03）；切完客户端会重启，脚本会自动重新进入游戏。",
+            "default_case": "默认（不切换区服）",
+            "cases": [
+                {
+                    "name": "默认（不切换区服）",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Launch_Click"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "服务器 Asia",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_Server_Pick": {
+                            "expected": "^Asia$"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "server", "name": "Asia"}
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Server"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "服务器 US",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_Server_Pick": {
+                            "expected": "^US$"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "server", "name": "US"}
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Server"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "世界01-01",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_World_Group": {
+                            "expected": "^世界01$"
+                        },
+                        "Region_World_Pick": {
+                            "expected": "世界01-01"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "world", "name": "世界01-01"}
+                        },
+                        "Region_World_Pick2": {
+                            "expected": "世界01-01"
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_World"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "世界01-02",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_World_Group": {
+                            "expected": "^世界01$"
+                        },
+                        "Region_World_Pick": {
+                            "expected": "世界01-02"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "world", "name": "世界01-02"}
+                        },
+                        "Region_World_Pick2": {
+                            "expected": "世界01-02"
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_World"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "世界01-03",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_World_Group": {
+                            "expected": "^世界01$"
+                        },
+                        "Region_World_Pick": {
+                            "expected": "世界01-03"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "world", "name": "世界01-03"}
+                        },
+                        "Region_World_Pick2": {
+                            "expected": "世界01-03"
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_World"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "世界01-04",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_World_Group": {
+                            "expected": "^世界01$"
+                        },
+                        "Region_World_Pick": {
+                            "expected": "世界01-04"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "world", "name": "世界01-04"}
+                        },
+                        "Region_World_Pick2": {
+                            "expected": "世界01-04"
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_World"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "世界01-05",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_World_Group": {
+                            "expected": "^世界01$"
+                        },
+                        "Region_World_Pick": {
+                            "expected": "世界01-05"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "world", "name": "世界01-05"}
+                        },
+                        "Region_World_Pick2": {
+                            "expected": "世界01-05"
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_World"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "世界02-01",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_World_Group": {
+                            "expected": "^世界02$"
+                        },
+                        "Region_World_Pick": {
+                            "expected": "世界02-01"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "world", "name": "世界02-01"}
+                        },
+                        "Region_World_Pick2": {
+                            "expected": "世界02-01"
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_World"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "世界02-02",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_World_Group": {
+                            "expected": "^世界02$"
+                        },
+                        "Region_World_Pick": {
+                            "expected": "世界02-02"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "world", "name": "世界02-02"}
+                        },
+                        "Region_World_Pick2": {
+                            "expected": "世界02-02"
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_World"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "世界02-03",
+                    "pipeline_override": {
+                        "Launch_Title": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_Open",
+                                "Launch_Click"
+                            ]
+                        },
+                        "Region_World_Group": {
+                            "expected": "^世界02$"
+                        },
+                        "Region_World_Pick": {
+                            "expected": "世界02-03"
+                        },
+                        "Launch_RegionTarget": {
+                            "custom_action_param": {"kind": "world", "name": "世界02-03"}
+                        },
+                        "Region_World_Pick2": {
+                            "expected": "世界02-03"
+                        },
+                        "Region_Open": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Region_World"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "领取钻石采掘": {
+            "type": "switch",
+            "label": "领取钻石采掘",
+            "description": "默认关闭，只领取普通收益。开启后按次数与预算核对快速领取。",
+            "default_case": "否",
+            "cases": [
+                {
+                    "name": "是",
+                    "option": ["钻石采掘次数", "快速领取钻石预算"],
+                    "pipeline_override": {
+                        "Dig_OnPanel": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Dig_SpeedClaim",
+                                "Dig_ClaimReward",
+                                "Dig_ClosePanel",
+                                "Dig_Finish"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "否",
+                    "pipeline_override": {
+                        "Dig_OnPanel": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Dig_ClaimReward",
+                                "Dig_ClosePanel",
+                                "Dig_Finish"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "钻石采掘次数": {
+            "type": "select",
+            "label": "钻石采掘次数",
+            "description": "仅在上一个开关开启时生效。每日上限 3 次：第 1 次通常 0 钻，第 2、3 次各 50 钻。",
+            "default_case": "3 次（每天满额）",
+            "cases": [
+                {
+                    "name": "1 次",
+                    "pipeline_override": {
+                        "Dig_Settings_Count": {
+                            "custom_action_param": {"times": 1}
+                        }
+                    }
+                },
+                {
+                    "name": "2 次",
+                    "pipeline_override": {
+                        "Dig_Settings_Count": {
+                            "custom_action_param": {"times": 2}
+                        }
+                    }
+                },
+                {
+                    "name": "3 次（每天满额）",
+                    "pipeline_override": {
+                        "Dig_Settings_Count": {
+                            "custom_action_param": {"times": 3}
+                        }
+                    }
+                }
+            ]
+        },
+        "快速领取钻石预算": {
+            "type": "select",
+            "label": "快速领取钻石预算",
+            "description": "整项任务的最大钻石支出，包含故障恢复和重试。",
+            "default_case": "仅零费用",
+            "cases": [
+                {"name": "仅零费用", "pipeline_override": {"Dig_Settings_Budget": {"custom_action_param": {"max_diamonds": 0}}}},
+                {"name": "最多 50 钻", "pipeline_override": {"Dig_Settings_Budget": {"custom_action_param": {"max_diamonds": 50}}}},
+                {"name": "最多 100 钻", "pipeline_override": {"Dig_Settings_Budget": {"custom_action_param": {"max_diamonds": 100}}}}
+            ]
+        },
+        "推关次数": {
+            "type": "select",
+            "label": "推关次数",
+            "description": "「主线推关」最多推几关。剧情关会快速播放、战斗关直接 SKIP；选「无限循环」会一直推，直到手动停止、战败或无法确认后续关卡。",
+            "default_case": "1 次",
+            "cases": [
+                {
+                    "name": "1 次",
+                    "pipeline_override": {
+                        "Quest_Main": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Quest_Round"
+                            ]
+                        },
+                        "Quest_Round": {
+                            "max_hit": 1
+                        }
+                    }
+                },
+                {
+                    "name": "2 次",
+                    "pipeline_override": {
+                        "Quest_Main": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Quest_Round"
+                            ]
+                        },
+                        "Quest_Round": {
+                            "max_hit": 2
+                        }
+                    }
+                },
+                {
+                    "name": "3 次",
+                    "pipeline_override": {
+                        "Quest_Main": {
+                            "next": [
+                                "[JumpBack]Popup_Interrupt",
+                                "Quest_Round"
+                            ]
+                        },
+                        "Quest_Round": {
+                            "max_hit": 3
+                        }
+                    }
+                },
+                {
+                    "name": "无限循环",
+                    "pipeline_override": {
+                        "Quest_Main": {"next": ["[JumpBack]Popup_Interrupt", "Quest_ToLevel"]},
+                        "Quest_BackToList": {"next": ["[JumpBack]Popup_Interrupt", "Quest_ToLevel"]},
+                        "Quest_BattlePrep": {"custom_action_param": {"kind": "go", "unlimited": true}}
+                    }
+                }
+            ]
+        },
+        "迷宫难度": {
+            "type": "select",
+            "label": "迷宫难度",
+            "description": "迷宫起始区域，10~200 每 10 一挡，或沿用游戏内当前选择。星级不够时选不动，会留在原区域。",
+            "default_case": "沿用当前",
+            "cases": [
+                {
+                    "name": "沿用当前",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域10",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 10
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域20",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 20
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域30",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 30
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域40",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 40
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域50",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 50
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域60",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 60
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域70",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 70
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域80",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 80
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域90",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 90
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域100",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 100
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域110",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 110
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域120",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 120
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域130",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 130
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域140",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 140
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域150",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 150
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域160",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 160
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域170",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 170
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域180",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 180
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域190",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 190
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "区域200",
+                    "pipeline_override": {
+                        "Maze_Setting_Area": {
+                            "custom_action_param": {
+                                "area": 200
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "探索次数": {
+            "type": "select",
+            "label": "探索次数",
+            "description": "刷几轮，无限循环会一直刷，直到手动停止任务。",
+            "default_case": "1 次",
+            "cases": [
+                {
+                    "name": "3 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "1 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "5 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 5
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "10 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 10
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "20 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 20
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "30 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 30
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "40 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 40
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "50 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 50
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "60 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 60
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "70 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 70
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "80 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 80
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "90 次",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": 90
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "无限循环",
+                    "pipeline_override": {
+                        "Maze_Setting_Loop": {
+                            "custom_action_param": {
+                                "loop": -1
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "血量阈值": {
+            "type": "select",
+            "label": "血量阈值",
+            "description": "优先挑战 Boss、精英和战斗路线。任一队员 HP 达到或低于该值时，优先选择当前 SELECT 蓝色列内的休息路线；本列没有休息时从本列其它可走路线中选择。",
+            "default_case": "30%",
+            "cases": [
+                {
+                    "name": "20%",
+                    "pipeline_override": {
+                        "Maze_Setting_HP": {
+                            "custom_action_param": {
+                                "hp_threshold": 20
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "30%",
+                    "pipeline_override": {
+                        "Maze_Setting_HP": {
+                            "custom_action_param": {
+                                "hp_threshold": 30
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "50%",
+                    "pipeline_override": {
+                        "Maze_Setting_HP": {
+                            "custom_action_param": {
+                                "hp_threshold": 50
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "每日兑换·技能报告I": {
+            "type": "select",
+            "label": "兑换·技能报告I",
+            "description": "「调装 → 每日 → 技能报告I」页里买哪种属性的技能报告（20 币/个，每日限购 12 次，和技能报告II 的次数各自独立）。选了会优先兑换，兑换完若还有剩余龙宫矿会继续自动升级未满级基建（类型装备 / 采掘 / 圣遗物）；两项都留「不兑换」时则直接升级基建。",
+            "default_case": "不兑换（跳过）",
+            "cases": [
+                { "name": "不兑换（跳过）", "pipeline_override": {} },
+                { "name": "勇猛", "pipeline_override": { "Maze_Exchange_Report1_勇猛": { "enabled": true } } },
+                { "name": "聪慧", "pipeline_override": { "Maze_Exchange_Report1_聪慧": { "enabled": true } } },
+                { "name": "害羞", "pipeline_override": { "Maze_Exchange_Report1_害羞": { "enabled": true } } },
+                { "name": "可爱", "pipeline_override": { "Maze_Exchange_Report1_可爱": { "enabled": true } } },
+                { "name": "逗趣", "pipeline_override": { "Maze_Exchange_Report1_逗趣": { "enabled": true } } },
+                { "name": "机敏", "pipeline_override": { "Maze_Exchange_Report1_机敏": { "enabled": true } } }
+            ]
+        },
+        "每日兑换·技能报告II": {
+            "type": "select",
+            "label": "兑换·技能报告II",
+            "description": "「调装 → 每日 → 技能报告II」页里买哪种属性的技能报告（30 币/个，每日限购 5 次，独立于技能报告I）。和技能报告I 可以同时各选一个，进商店后两页各自按固定位置兑换，有余币继续升级基建。",
+            "default_case": "不兑换（跳过）",
+            "cases": [
+                { "name": "不兑换（跳过）", "pipeline_override": {} },
+                { "name": "勇猛", "pipeline_override": { "Maze_Exchange_Report2_勇猛": { "enabled": true } } },
+                { "name": "聪慧", "pipeline_override": { "Maze_Exchange_Report2_聪慧": { "enabled": true } } },
+                { "name": "害羞", "pipeline_override": { "Maze_Exchange_Report2_害羞": { "enabled": true } } },
+                { "name": "可爱", "pipeline_override": { "Maze_Exchange_Report2_可爱": { "enabled": true } } },
+                { "name": "逗趣", "pipeline_override": { "Maze_Exchange_Report2_逗趣": { "enabled": true } } },
+                { "name": "机敏", "pipeline_override": { "Maze_Exchange_Report2_机敏": { "enabled": true } } }
+            ]
+        },
+        "每日兑换·磁盘（未开放）": {
+            "type": "select",
+            "label": "兑换·磁盘（未开放）",
+            "description": "暂未开放，固定跳过。",
+            "default_case": "不兑换（跳过）",
+            "cases": [
+                { "name": "不兑换（跳过）", "pipeline_override": {} }
+            ]
+        },
+        "每日兑换·单元（未开放）": {
+            "type": "select",
+            "label": "兑换·单元（未开放）",
+            "description": "暂未开放，固定跳过。",
+            "default_case": "不兑换（跳过）",
+            "cases": [
+                { "name": "不兑换（跳过）", "pipeline_override": {} }
+            ]
+        }
+    },
+    "preset": [
+        {
+            "name": "日常收菜",
+            "label": "日常收菜",
+            "description": "启动 + 日常收菜，不刷迷宫、不花钻石",
+            "task": [
+                {
+                    "name": "游戏启动",
+                    "enabled": true
+                },
+                {
+                    "name": "采掘领取",
+                    "enabled": true,
+                    "option": {
+                        "领取钻石采掘": "否"
+                    }
+                },
+                {
+                    "name": "课外活动",
+                    "enabled": true
+                },
+                {
+                    "name": "角色强化",
+                    "enabled": true
+                },
+                {
+                    "name": "模拟战",
+                    "enabled": true
+                },
+                {
+                    "name": "主线推关",
+                    "enabled": false
+                },
+                {
+                    "name": "排行榜领取",
+                    "enabled": true
+                },
+                {
+                    "name": "压制战",
+                    "enabled": true
+                },
+                {
+                    "name": "学园约会",
+                    "enabled": false
+                },
+                {
+                    "name": "迷宫探索",
+                    "enabled": false
+                },
+                {
+                    "name": "战术演习",
+                    "enabled": false
+                },
+                {
+                    "name": "每日一键领取",
+                    "enabled": true
+                }
+            ]
+        },
+        {
+            "name": "刷迷宫",
+            "label": "刷迷宫",
+            "description": "只刷迷宫 3 次，最后领每日奖励",
+            "task": [
+                {
+                    "name": "游戏启动",
+                    "enabled": true
+                },
+                {
+                    "name": "采掘领取",
+                    "enabled": false
+                },
+                {
+                    "name": "课外活动",
+                    "enabled": false
+                },
+                {
+                    "name": "角色强化",
+                    "enabled": false
+                },
+                {
+                    "name": "模拟战",
+                    "enabled": false
+                },
+                {
+                    "name": "主线推关",
+                    "enabled": false
+                },
+                {
+                    "name": "排行榜领取",
+                    "enabled": false
+                },
+                {
+                    "name": "压制战",
+                    "enabled": false
+                },
+                {
+                    "name": "学园约会",
+                    "enabled": false
+                },
+                {
+                    "name": "迷宫探索",
+                    "enabled": true,
+                    "option": {
+                        "迷宫难度": "沿用当前",
+                        "探索次数": "3 次",
+                        "血量阈值": "30%"
+                    }
+                },
+                {
+                    "name": "战术演习",
+                    "enabled": false
+                },
+                {
+                    "name": "每日一键领取",
+                    "enabled": true
+                }
+            ]
+        }
+    ]
+}

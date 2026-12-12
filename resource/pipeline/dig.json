@@ -1,0 +1,115 @@
+{
+    // 采掘默认只领普通收益。快速领取由 Agent 核对弹窗费用、剩余次数与预算。
+    "Dig_Settings_Count": {"action": "Custom", "custom_action": "TaskSettings"},
+    "Dig_Settings_Budget": {"action": "Custom", "custom_action": "TaskSettings"},
+
+    "Dig_Claim": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "RecoverHome",
+        "next": ["[JumpBack]Popup_Interrupt", "Dig_OpenPanel"],
+        "timeout": 20000,
+        "on_error": ["Resume_Dig"]
+    },
+
+    "Dig_OpenPanel": {
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[JumpBack]Popup_Close",
+            "[JumpBack]Popup_CloseBtn",
+            "[JumpBack]Popup_Reward",
+            "Dig_OnPanel",
+            "Dig_Cart"
+        ],
+        "timeout": 15000,
+        "on_error": ["Resume_Dig"]
+    },
+
+    // 小车会左右移动，且模板包含壁纸背景；旧模板在当前首页只有约 0.67 分。
+    // 保留模板作为一路识别，另一路读收益计时。必须同时确认首页才点击。
+    "Dig_Cart": {
+        "recognition": "And",
+        "all_of": [
+            "Flag_MainPage",
+            {
+                "recognition": "Or",
+                "any_of": [
+                    {
+                        "recognition": "TemplateMatch",
+                        "template": "home_dig_cart.png",
+                        "roi": [850, 450, 220, 150]
+                    },
+                    {
+                        "recognition": "OCR",
+                        "roi": [760, 430, 440, 220],
+                        "expected": "[0-9]+小时[0-9]+分钟|[0-9]+分钟"
+                    },
+                    {
+                        "recognition": "OCR",
+                        "roi": [0, 0, 1280, 720],
+                        "expected": "[0-9]+小时[0-9]+分钟|[0-9]+分钟"
+                    }
+                ]
+            }
+        ],
+        "action": "Click",
+        "target": [980, 530],
+        "post_delay": 2500,
+        "timeout": 15000,
+        "next": ["[JumpBack]Popup_Interrupt", "Dig_OnPanel"],
+        "on_error": ["Dig_OpenPanel"]
+    },
+
+    // 已在采掘面板：快速领取（可被选项关掉）→ 领取 → 关闭（固定位置宽局部 ROI，避免未命中时二次全屏 OCR）
+    "Dig_OnPanel": {
+        "recognition": "OCR",
+        "roi": [380, 10, 520, 130],
+        "expected": "^采掘$",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Dig_ClaimReward", "Dig_ClosePanel", "Dig_Finish"],
+        "on_error": ["Resume_Dig"]
+    },
+
+    "Dig_SpeedClaim": {
+        "recognition": "OCR",
+        "roi": [560, 480, 360, 160],
+        "expected": "^快速领取$",
+        "action": "Custom",
+        "custom_action": "DigSpeed",
+        "timeout": 30000,
+        "next": ["[JumpBack]Popup_Interrupt", "Dig_ClaimReward", "Dig_ClosePanel", "Dig_Finish"],
+        "on_error": ["Resume_Dig"]
+    },
+
+    // 领取剩余收益（免费）
+    "Dig_ClaimReward": {
+        "recognition": "OCR",
+        "roi": [820, 480, 340, 160],
+        "expected": "^领取$",
+        "action": "Click",
+        "target": [980, 565],
+        "post_delay": 2500,
+        "max_hit": 1,
+        "timeout": 6000,
+        "next": ["[JumpBack]Popup_Interrupt", "[JumpBack]Popup_Reward", "Dig_ClosePanel"],
+        "on_error": ["Dig_ClosePanel", "Dig_Finish"]
+    },
+
+    "Dig_ClosePanel": {
+        "recognition": "OCR",
+        "roi": [460, 580, 360, 140],
+        "expected": "^关闭$",
+        "action": "Click",
+        "target": [640, 650],
+        "post_delay": 1500,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "Dig_Finish"],
+        "on_error": ["Dig_Finish"]
+    },
+
+    "Dig_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome"]
+    }
+}

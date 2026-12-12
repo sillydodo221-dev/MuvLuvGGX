@@ -1,0 +1,374 @@
+{
+    // ============================================================
+    // 一键启动与区服校验
+    //
+    // 写法对照 MaaFramework 官方协议（3.1-PipelineProtocol）：
+    //   · timeout   = 当前节点 next 列表的识别超时（引擎会按 rate_limit 反复识别 next，直到命中或超时）
+    //   · repeat / repeat_delay = 同一动作重复执行（官方给「点一次不生效」场景准备的就是这个）
+    //   · target_method = "Center" 取识别框正中心（默认 Gaussian 会在框内随机取点）
+    //   · post_delay = 动作后等待再识别 next（Unity 切场景要等）
+    //   · [JumpBack] = 临时弹窗处理完回到原位
+    //
+    // 流程：杀进程 → 启动 → 过场（注意事项 / 公告）→ 标题 →（可选切区服）→ 点进入 → 主界面
+    // ============================================================
+
+    // ---------------- 入口 ----------------
+    "Game_Launch": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "LaunchCheck",
+        "timeout": 1000,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Kill"]
+    },
+
+    // ---------------- 冷启动 ----------------
+    "Launch_Kill": {
+        "action": "StopApp",
+        "package": "com.erolabs.kms.muvluvgg",
+        "post_delay": 2500,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Start"]
+    },
+
+    "Launch_Start": {
+        "action": "StartApp",
+        "package": "com.erolabs.kms.muvluvgg/com.kms.muvluv.UnityPlayerActivityOverride",
+        "post_delay": 2500,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Boot"]
+    },
+
+    // ---------------- 启动过程：等标题 / 清过场 ----------------
+    "Launch_Boot": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "post_delay": 500,
+        "timeout": 240000,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[JumpBack]Popup_Close",
+            "[JumpBack]Popup_CloseBtn",
+            "[JumpBack]Popup_Reward",
+            "Launch_Main",
+            "Launch_Reward",
+            "Launch_ServerReload",
+            "Launch_Login",
+            "Launch_Title",
+            "Launch_Notice",
+            "Launch_Announce"
+        ],
+        "on_error": ["Recover_RestartApp"]
+    },
+
+    // 切完服务器的提示「正在切换服务器。请重新启动游戏。」：
+    // 实测这个弹窗点 X / 返回键都关不掉，只能重启进程，所以直接 Shell 重启
+    "Launch_ServerReload": {
+        "recognition": "OCR",
+        "roi": [300, 120, 700, 420],
+        "expected": "正在切换服务器|请重新启动游戏",
+        "action": "Shell",
+        "cmd": "am force-stop com.erolabs.kms.muvluvgg; sleep 2; am start -n com.erolabs.kms.muvluvgg/com.kms.muvluv.UnityPlayerActivityOverride",
+        "shell_timeout": 30000,
+        "post_delay": 3000,
+        "max_hit": 3,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Boot"]
+    },
+
+    // 启动注意事项页（点画面任意处继续；短动画缓冲后由 Launch_Boot 轮询目标画面）
+    "Launch_Notice": {
+        "recognition": "OCR",
+        "roi": [0, 120, 1280, 420],
+        "expected": "注意事项|年满18",
+        "action": "Click",
+        "target": [640, 400],
+        "target_method": "Center",
+        "post_delay": 1500,
+        "max_hit": 6,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Boot"]
+    },
+
+    // 登录后自动弹出的公告（右上 X 关闭；短动画缓冲后由 Launch_Boot 轮询目标画面）
+    "Launch_Announce": {
+        "recognition": "OCR",
+        "roi": [400, 10, 520, 90],
+        "expected": "^公告$",
+        "action": "Click",
+        "target": [1190, 61],
+        "target_method": "Center",
+        "post_delay": 800,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Boot"]
+    },
+
+    // 只在表单同时出现两个字段时停下。单独的登录按钮或世界名称不会阻止自动进入。
+    "Launch_FormUser": {
+        "recognition": "OCR",
+        "roi": [80, 90, 1120, 500],
+        "expected": "电子信箱|電子信箱|邮箱|郵箱|電郵|电子邮|電子郵|[帳帐账][号號]|[Ee][- ]?[Mm]ail|[Uu]sername"
+    },
+    "Launch_FormPassword": {
+        "recognition": "OCR",
+        "roi": [80, 90, 1120, 500],
+        "expected": "密[码碼]|[Pp]assword"
+    },
+    "Launch_Login": {
+        "recognition": "And",
+        "all_of": ["Launch_FormUser", "Launch_FormPassword"],
+        "action": "Custom",
+        "custom_action": "LaunchRegionCheck",
+        "next": []
+    },
+
+    // ---------------- 标题界面 ----------------
+    // 「TOUCH TO START」实测 OCR 框 [376,608,526,40]，点它正中
+    "Launch_Title": {
+        "recognition": "OCR",
+        "roi": [200, 540, 880, 160],
+        "expected": "TOUCH\\s*TO\\s*START|TAP\\s*TO\\s*START",
+        "action": "Custom",
+        "custom_action": "RegionVerify",
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Click"],
+        "on_error": ["Recover_RestartApp"]
+    },
+
+    // 点「进入」：单击一次 + 动画缓冲 3s，随后由 next 轮询目标页面（主界面 / 奖励 / 公告）；
+    // 仍在标题页才重新命中 Launch_Title 再点，兼顾慢加载设备与避免盲目连点 / 8s 死等。
+    "Launch_Click": {
+        "recognition": "DirectHit",
+        "action": "Click",
+        "target": [640, 628],
+        "target_method": "Center",
+        "post_delay": 3000,
+        "timeout": 40000,
+        "max_hit": 8,
+        "next": [
+            "[JumpBack]Popup_Interrupt",
+            "[JumpBack]Popup_Close",
+            "[JumpBack]Popup_CloseBtn",
+            "[JumpBack]Popup_Reward",
+            "Launch_Main",
+            "Launch_ServerReload",
+            "Launch_Notice",
+            "Launch_Announce",
+            "Launch_Reward",
+            "Launch_Login",
+            "Launch_Title"
+        ],
+        "on_error": ["Recover_RestartApp"]
+    },
+
+    // 进入游戏后的主界面判定（局部 ROI 更快），完成后交给区服检查
+    "Launch_Main": {
+        "recognition": "OCR",
+        "roi": [0, 0, 700, 130],
+        "expected": "RANK|总战力",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "[JumpBack]Popup_Close", "[JumpBack]Popup_CloseBtn", "Launch_RegionCheck"],
+        "on_error": ["Recover_RestartApp"]
+    },
+
+    // 仅核实所选服务器或世界
+    "Launch_RegionTarget": {"action": "Custom", "custom_action": "TaskSettings"},
+
+    "Launch_RegionCheck": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "LaunchRegionCheck",
+        "timeout": 30000,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_RegionDone"]
+    },
+
+    "Launch_RegionDone": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Popup_AfterLaunch", "Launch_Finish"]
+    },
+
+    // 启动收尾：每日签到 / 限时礼包 / 公告与卡池弹窗 —— 自动点右上角关闭，
+    // 关掉后继续找，最多 10 次，关干净就自然结束（不会碰主界面按钮）。
+    "Popup_AfterLaunch": {
+        "recognition": "And",
+        "all_of": ["Popup_Close"],
+        "action": "Click",
+        "target": [1235, 45],
+        "post_delay": 1500,
+        "max_hit": 10,
+        "next": ["[JumpBack]Popup_Interrupt", "Popup_AfterLaunch", "Launch_Finish"]
+    },
+
+    // 启动收尾（没有弹窗可关时直接到这里）
+    "Launch_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": ["[JumpBack]Popup_Interrupt", "Task_ReturnHome_ThenVerify"]
+    },
+
+    "Task_ReturnHome_ThenVerify": {
+        "action": "Custom",
+        "custom_action": "ReturnHome",
+        "next": ["Launch_IdentityVerified"]
+    },
+
+    "Launch_IdentityVerified": {
+        "action": "Custom",
+        "custom_action": "LaunchVerified"
+    },
+
+    // 进入后可能先弹的奖励/登录奖励
+    "Launch_Reward": {
+        "recognition": "OCR",
+        "roi": [0, 0, 1280, 720],
+        "expected": "获得了以下奖励|解锁成就|解锁以下内容",
+        "action": "Click",
+        "target": [640, 652],
+        "target_method": "Center",
+        "post_delay": 2000,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Main", "Launch_Reward"]
+    },
+
+    // ---------------- 区服（可选，由 option 覆盖 next / expected）----------------
+    // 标题界面右上菜单 → 服务器选择 / 选择世界
+    // max_hit: 1 —— 切完一次就不再进（切服务器会让客户端重启、回标题，不能再来一轮）
+    "Region_Open": {
+        "recognition": "DirectHit",
+        "action": "Click",
+        "target": [1229, 45],
+        "target_method": "Center",
+        "post_delay": 2500,
+        "timeout": 15000,
+        "max_hit": 1,
+        "next": ["[JumpBack]Popup_Interrupt", "Region_Server", "Region_World", "Region_Close"]
+    },
+
+    // ---- 服务器（Asia / US）----
+    "Region_Server": {
+        "recognition": "OCR",
+        "roi": [300, 100, 700, 500],
+        "expected": "^服务器选择$",
+        "action": "Click",
+        "target": true,
+        "target_method": "Center",
+        "post_delay": 2500,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "Region_Server_Pick", "Region_Close"]
+    },
+
+    "Region_Server_Pick": {
+        "recognition": "OCR",
+        "roi": [400, 300, 500, 200],
+        "expected": "^Asia$",
+        "action": "Click",
+        "target": true,
+        "target_method": "Center",
+        "post_delay": 1800,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "Region_Server_OK", "Region_Close"]
+    },
+
+    // 点 OK 后客户端要求重启，直接 Shell 重启（比点弹窗里的 X 可靠）
+    "Region_Server_OK": {
+        "recognition": "OCR",
+        "roi": [400, 480, 500, 140],
+        "expected": "^OK$",
+        "action": "Click",
+        "target": true,
+        "target_method": "Center",
+        "post_delay": 6000,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_ServerReload", "Launch_Restart"]
+    },
+
+    // 直接重启进程回到启动流程（短缓冲后交给 Launch_Boot 轮询）
+    "Launch_Restart": {
+        "recognition": "DirectHit",
+        "action": "Shell",
+        "cmd": "am force-stop com.erolabs.kms.muvluvgg; sleep 2; am start -n com.erolabs.kms.muvluvgg/com.kms.muvluv.UnityPlayerActivityOverride",
+        "shell_timeout": 30000,
+        "post_delay": 3000,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Boot"]
+    },
+
+    // ---- 世界（世界01-02 之类）----
+    "Region_World": {
+        "recognition": "OCR",
+        "roi": [300, 100, 700, 400],
+        "expected": "^选择世界$",
+        "action": "Click",
+        "target": true,
+        "target_method": "Center",
+        "post_delay": 2500,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "Region_World_Pick", "Region_World_Group", "Region_Close"]
+    },
+
+    // 当前分组（默认「已创建世界」）里直接找到目标世界
+    "Region_World_Pick": {
+        "recognition": "OCR",
+        "roi": [500, 180, 680, 420],
+        "expected": "世界01-02",
+        "action": "Click",
+        "target": true,
+        "target_method": "Center",
+        "post_delay": 2500,
+        "timeout": 5000,
+        "next": ["[JumpBack]Popup_Interrupt", "Region_Close"],
+        "on_error": ["Region_World_Group"]
+    },
+
+    // 找不到就切分组（世界01 / 世界02）
+    "Region_World_Group": {
+        "recognition": "OCR",
+        "roi": [100, 180, 380, 260],
+        "expected": "^世界01$",
+        "action": "Click",
+        "target": true,
+        "target_method": "Center",
+        "post_delay": 2200,
+        "timeout": 6000,
+        "next": ["[JumpBack]Popup_Interrupt", "Region_World_Pick2"],
+        "on_error": ["Region_Close"]
+    },
+
+    "Region_World_Pick2": {
+        "recognition": "OCR",
+        "roi": [500, 180, 680, 420],
+        "expected": "世界01-02",
+        "action": "Click",
+        "target": true,
+        "target_method": "Center",
+        "post_delay": 2500,
+        "timeout": 8000,
+        "next": ["[JumpBack]Popup_Interrupt", "Region_Close"],
+        "on_error": ["Region_Close"]
+    },
+
+    // 关掉菜单/弹窗，回到点击进入；关不掉就重启兜底（比任务失败好）
+    "Region_Close": {
+        "recognition": "OCR",
+        "roi": [400, 560, 520, 160],
+        "expected": "^关闭$|^OK$",
+        "action": "Click",
+        "target": true,
+        "target_method": "Center",
+        "post_delay": 2500,
+        "timeout": 12000,
+        "next": ["[JumpBack]Popup_Interrupt", "Launch_Title"],
+        "on_error": ["Launch_Restart"]
+    },
+
+    // ---------------- 卡死 / 断网重连（独立任务）----------------
+    // 参数 mode: restart = 允许重启游戏进程；wait = 只重连不重启
+    "Game_Recover": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "GameRecover",
+        "custom_action_param": {
+            "mode": "restart",
+            "timeout": 180
+        },
+        "next": ["[JumpBack]Popup_Interrupt", "Game_Recover_Finish"],
+        "timeout": 260000
+    },
+
+    "Game_Recover_Finish": {
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    }
+}
