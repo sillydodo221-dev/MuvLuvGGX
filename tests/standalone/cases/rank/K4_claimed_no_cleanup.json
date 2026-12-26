@@ -1,0 +1,10 @@
+{
+  "case_id": "K4_claimed_no_cleanup",
+  "task": "rank",
+  "description": "已领确认但耗尽后续帧未回首页，必须返回 RECOVERY 暂停队列",
+  "frames": [
+    {"frame_id": 401, "page_tag": "level_list", "texts": ["主线关卡", "排行榜"], "templates": ["level_rank.png"], "extra": {}},
+    {"frame_id": 402, "page_tag": "rank_page", "texts": ["排行榜", "批量领取"], "extra": {"already_claimed": false}},
+    {"frame_id": 403, "page_tag": "reward", "texts": ["获得奖励", "补给物资"], "extra": {"item": "补给物资", "quantity": 16}}
+  ]
+}

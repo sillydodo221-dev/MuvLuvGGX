@@ -1,0 +1,33 @@
+# Muv-Luv GG X 独立版通用依赖锁文件（Windows x64 / Python 3.12.10）
+# 由 A06 实测通过生成，不含 maafw / MaaAgentBinary。
+# 注意：pywebview==6.2.1 的间接依赖 proxy_tools==0.1.0 为纯 Python 源码包（无 wheel）。
+
+bottle==0.13.5
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+clr_loader==0.3.1
+colorama==0.4.6
+colorlog==6.12.0
+flatbuffers==26.12.11
+idna==3.22
+numpy==2.5.5
+omegaconf==2.4.0
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.1
+proxy_tools==0.1.0
+pyclipper==1.4.0
+pycparser==3.12
+pythonnet==3.2.1
+pywebview==6.2.1
+PyYAML==6.0.5
+rapidocr==3.10.1
+requests==2.34.2
+shapely==2.2.0
+six==1.17.0
+tqdm==4.70.2
+typing_extensions==4.16.0
+urllib3==2.8.1

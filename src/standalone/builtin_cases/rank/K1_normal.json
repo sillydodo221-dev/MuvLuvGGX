@@ -1,0 +1,12 @@
+{
+  "case_id": "K1_normal",
+  "task": "rank",
+  "description": "正常排行榜批量领取并在两张首页帧完成复位",
+  "frames": [
+    {"frame_id": 101, "page_tag": "level_list", "texts": ["主线关卡", "排行榜"], "templates": ["level_rank.png"], "extra": {}},
+    {"frame_id": 102, "page_tag": "rank_page", "texts": ["排行榜", "批量领取"], "extra": {"already_claimed": false, "boxes": {"batch_claim": [920, 580, 180, 55]}, "scores": {"batch_claim": 0.96}, "sources": {"batch_claim": "ocr_and_color"}}},
+    {"frame_id": 103, "page_tag": "reward", "texts": ["获得奖励", "补给物资"], "extra": {"item": "补给物资", "quantity": 16}},
+    {"frame_id": 104, "page_tag": "home", "texts": ["主界面", "出击"], "extra": {}},
+    {"frame_id": 105, "page_tag": "home", "texts": ["主界面", "出击"], "extra": {}}
+  ]
+}

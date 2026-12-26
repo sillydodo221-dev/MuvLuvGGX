@@ -1,0 +1,53 @@
+{
+  "case_id": "daily_harvest",
+  "description": "默认预设「日常收菜」内置回放场景（合成帧，零设备写入）",
+  "tasks": {
+    "launch": [
+      {"frame_id": 1, "page_tag": "title", "texts": ["点击开始"], "extra": {"region": "world:世界01-02"}},
+      {"frame_id": 2, "page_tag": "home", "texts": ["主界面", "出击"], "extra": {"region": "world:世界01-02"}},
+      {"frame_id": 3, "page_tag": "home", "texts": ["主界面", "出击"], "extra": {"region": "world:世界01-02"}}
+    ],
+    "dig": [
+      {"frame_id": 31, "page_tag": "home", "texts": ["主界面"], "templates": ["home_dig_cart.png"], "extra": {}},
+      {"frame_id": 32, "page_tag": "dig_panel", "texts": ["采掘"], "extra": {"normal_claimable": true, "elapsed_h": 4.2, "rapid_remaining": 3, "price": 50, "diamonds": 2985}},
+      {"frame_id": 33, "page_tag": "dig_panel", "texts": ["采掘"], "extra": {"normal_claimable": false, "elapsed_h": 0.0, "claimed": true}}
+    ],
+    "activity": [
+      {"frame_id": 41, "page_tag": "activity_panel", "texts": ["课外活动"], "extra": {"claimable": 1, "free_slots": 1, "running": 2}},
+      {"frame_id": 42, "page_tag": "activity_confirm", "texts": ["派遣确认"], "extra": {"confirm_name": "派遣", "cost": 0}},
+      {"frame_id": 43, "page_tag": "activity_panel", "texts": ["课外活动"], "extra": {"claimable": 0, "free_slots": 0, "running": 3}}
+    ],
+    "enhance": [
+      {"frame_id": 51, "page_tag": "level_link", "texts": ["等级链接", "一键强化"], "extra": {"level": 100, "button_enabled": true, "diamond_cost": 0}},
+      {"frame_id": 52, "page_tag": "level_link", "texts": ["等级链接"], "extra": {"level": 101, "cleanup_ok": true}}
+    ],
+    "sim": [
+      {"frame_id": 91, "page_tag": "sim_branch_list", "texts": ["模拟战"], "extra": {"branches": {"main": {"remaining": 1, "locked": false}}}},
+      {"frame_id": 92, "page_tag": "sim_prep", "texts": ["主线", "出击"], "extra": {"remaining": 1}},
+      {"frame_id": 93, "page_tag": "battle_result", "texts": ["VICTORY"], "extra": {"result": "win", "quota_decreased": true}}
+    ],
+    "rank": [
+      {"frame_id": 21, "page_tag": "level_list", "texts": ["主线关卡", "排行榜"], "templates": ["level_rank.png"], "extra": {}},
+      {"frame_id": 22, "page_tag": "rank_page", "texts": ["排行榜", "批量领取"], "extra": {"already_claimed": false}},
+      {"frame_id": 23, "page_tag": "reward", "texts": ["获得奖励", "补给物资"], "extra": {"item": "补给物资", "quantity": 16}},
+      {"frame_id": 24, "page_tag": "home", "texts": ["主界面"], "extra": {}},
+      {"frame_id": 25, "page_tag": "home", "texts": ["主界面"], "extra": {}}
+    ],
+    "group": [
+      {"frame_id": 71, "page_tag": "group_stage", "texts": ["社团压制战"], "extra": {"branch": "first", "remaining": 3}}
+    ],
+    "daily": [
+      {"frame_id": 101, "page_tag": "daily_tab", "texts": ["每日"], "extra": {"tab": "daily", "pink_claim_enabled": true}},
+      {"frame_id": 102, "page_tag": "reward", "texts": ["获得了以下奖励"]},
+      {"frame_id": 103, "page_tag": "daily_tab", "texts": ["已通关每日任务"], "extra": {"tab": "daily", "pink_claim_enabled": false}},
+      {"frame_id": 104, "page_tag": "daily_tab", "texts": ["每周"], "extra": {"tab": "weekly", "pink_claim_enabled": false}},
+      {"frame_id": 105, "page_tag": "daily_tab", "texts": ["成就"], "extra": {"tab": "achievement", "pink_claim_enabled": false}}
+    ],
+    "event": [
+      {"frame_id": 131, "page_tag": "event_hub", "texts": ["剧情活动", "ACCESS"], "extra": {"story_open": true}},
+      {"frame_id": 132, "page_tag": "event_stage_prep", "texts": ["关卡准备", "出击"], "extra": {"kind": "story", "difficulty": "normal", "stage": "1-1"}},
+      {"frame_id": 133, "page_tag": "battle_result", "texts": ["VICTORY"], "extra": {"result": "win"}},
+      {"frame_id": 134, "page_tag": "event_missions", "texts": ["批量领取"], "extra": {"claimable": true}}
+    ]
+  }
+}

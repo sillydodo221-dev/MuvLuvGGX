@@ -1,0 +1,10 @@
+{
+  "case_id": "K2_already_claimed",
+  "task": "rank",
+  "description": "排行榜奖励已领取，零领取跳过",
+  "frames": [
+    {"frame_id": 201, "page_tag": "rank_page", "texts": ["排行榜", "已领取"], "extra": {"already_claimed": true}},
+    {"frame_id": 202, "page_tag": "home", "texts": ["主界面"], "extra": {}},
+    {"frame_id": 203, "page_tag": "home", "texts": ["主界面"], "extra": {}}
+  ]
+}

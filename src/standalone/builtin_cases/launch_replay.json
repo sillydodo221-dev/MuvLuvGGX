@@ -1,0 +1,11 @@
+{
+  "case_id": "launch_replay",
+  "description": "默认预设「仅启动预演」内置回放场景（合成帧，零设备写入）",
+  "tasks": {
+    "launch": [
+      {"frame_id": 1, "page_tag": "title", "texts": ["点击开始"], "extra": {"region": "world:世界01-02"}},
+      {"frame_id": 2, "page_tag": "home", "texts": ["主界面", "出击"], "extra": {"region": "world:世界01-02"}},
+      {"frame_id": 3, "page_tag": "home", "texts": ["主界面", "出击"], "extra": {"region": "world:世界01-02"}}
+    ]
+  }
+}

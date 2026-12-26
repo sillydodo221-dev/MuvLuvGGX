@@ -1,0 +1,27 @@
+{
+  "case_id": "maze_farm",
+  "description": "默认预设「刷迷宫」内置回放场景（3 轮合成帧，零设备写入）",
+  "tasks": {
+    "launch": [
+      {"frame_id": 1, "page_tag": "title", "texts": ["点击开始"], "extra": {"region": "world:世界01-02"}},
+      {"frame_id": 2, "page_tag": "home", "texts": ["主界面", "出击"], "extra": {"region": "world:世界01-02"}},
+      {"frame_id": 3, "page_tag": "home", "texts": ["主界面", "出击"], "extra": {"region": "world:世界01-02"}}
+    ],
+    "maze": [
+      {"frame_id": 121, "page_tag": "maze_lobby", "texts": ["迷宫"], "extra": {"area": 58, "current_area": 58, "ore": 706}},
+      {"frame_id": 122, "page_tag": "maze_floor", "texts": ["路线选择"], "extra": {"hp_pct": 90, "candidates": [{"name": "战斗", "in_select_col": true}]}},
+      {"frame_id": 123, "page_tag": "maze_lobby", "texts": ["迷宫"], "extra": {"area": 58, "current_area": 58, "round_complete": true}},
+      {"frame_id": 124, "page_tag": "maze_floor", "texts": ["路线选择"], "extra": {"hp_pct": 90, "candidates": [{"name": "战斗", "in_select_col": true}]}},
+      {"frame_id": 125, "page_tag": "maze_lobby", "texts": ["迷宫"], "extra": {"area": 58, "current_area": 58, "round_complete": true}},
+      {"frame_id": 126, "page_tag": "maze_floor", "texts": ["路线选择"], "extra": {"hp_pct": 90, "candidates": [{"name": "战斗", "in_select_col": true}]}},
+      {"frame_id": 127, "page_tag": "maze_lobby", "texts": ["迷宫"], "extra": {"area": 58, "current_area": 58, "round_complete": true}}
+    ],
+    "daily": [
+      {"frame_id": 101, "page_tag": "daily_tab", "texts": ["每日"], "extra": {"tab": "daily", "pink_claim_enabled": true}},
+      {"frame_id": 102, "page_tag": "reward", "texts": ["获得了以下奖励"]},
+      {"frame_id": 103, "page_tag": "daily_tab", "texts": ["已通关每日任务"], "extra": {"tab": "daily", "pink_claim_enabled": false}},
+      {"frame_id": 104, "page_tag": "daily_tab", "texts": ["每周"], "extra": {"tab": "weekly", "pink_claim_enabled": false}},
+      {"frame_id": 105, "page_tag": "daily_tab", "texts": ["成就"], "extra": {"tab": "achievement", "pink_claim_enabled": false}}
+    ]
+  }
+}

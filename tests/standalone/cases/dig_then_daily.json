@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "mode": "replay",
+  "case": "dig_then_daily",
+  "recovery": {"mode": "wait", "max_retries": 2, "timeout_s": 180},
+  "queue": [
+    {"item_id": "i1", "task": "dig", "params": {"rapid": false, "max_diamonds": 0}},
+    {"item_id": "i2", "task": "daily", "params": {"allow_children": []}}
+  ]
+}

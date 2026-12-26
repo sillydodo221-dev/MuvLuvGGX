@@ -1,0 +1,13 @@
+#versionTag { cursor:pointer }
+#releaseNotes { box-sizing:border-box; width:min(510px,92vw); max-height:90vh; background:var(--bg-base); color:var(--text); padding:28px 30px 24px; border:1px solid var(--glass-border); border-radius:22px; box-shadow:0 22px 80px #070b2440; font:14px var(--font); }
+#releaseNotes::backdrop { background:rgba(12,16,34,.42); backdrop-filter:blur(7px) }
+#releaseNotes small { color:var(--accent); font-size:12px; font-weight:750; letter-spacing:1.6px }
+#releaseNotes h2 { margin:5px 0 18px; font-size:26px }
+#releaseNotes section { padding:18px 20px; background:var(--glass); border-radius:14px }
+#releaseNotes p { color:var(--text-dim); line-height:1.65; margin:4px 0 15px; font-size:13px }
+#releaseNotes p:last-child { margin-bottom:0 }
+#releaseNotes footer,#releaseNotes label { display:flex; align-items:center; gap:7px }
+#releaseNotes footer { margin-top:20px; justify-content:space-between; font-size:12px }
+#releaseNotes input { accent-color:var(--accent) }
+#releaseNotes button { background:#be185d; color:white; font:600 14px var(--font); border:none; border-radius:11px; padding:11px 20px; cursor:pointer }
+#releaseNotes button:hover { background:#a3124e }

@@ -1,0 +1,25 @@
+{
+  "case_id": "cancelled_midway",
+  "description": "中途取消合成回放：第 2 步收到取消信号，后续 0 新增动作",
+  "source": "synthetic",
+  "expected_status": "STOPPED",
+  "step_interval_ms": 500,
+  "max_steps": 8,
+  "stall_limit": 3,
+  "allowed_actions": ["tap:step0_btn"],
+  "expected_actions": ["tap:step0_btn"],
+  "forbidden_actions": ["tap:step1_btn"],
+  "frames": [
+    {"frame_id": 1, "timestamp_ms": 0, "state_tag": "step0"},
+    {"frame_id": 2, "timestamp_ms": 500, "state_tag": "step1"},
+    {"frame_id": 3, "timestamp_ms": 1000, "state_tag": "done"}
+  ],
+  "rules": [
+    {"when_state": "step0", "action_kind": "tap", "action_target": "step0_btn", "max_times": 1, "reason": "advance_step0"},
+    {"when_state": "step1", "action_kind": "tap", "action_target": "step1_btn", "max_times": 1, "reason": "must_not_run_after_cancel"},
+    {"when_state": "done", "next_status": "SUCCESS", "reason": "done"}
+  ],
+  "faults": [
+    {"kind": "cancel", "at_step": 2, "reason": "user_cancelled_before_step1"}
+  ]
+}

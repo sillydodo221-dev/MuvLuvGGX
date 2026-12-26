@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muv-Luv Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="app-shell">
+    <!-- Top Liquid Glass Dynamic Island Bar -->
+    <header class="topbar glass-surface" role="banner">
+      <button id="btnLibToggle" class="btn btn-sm btn-lib-toggle" data-i18n="btn.library">任务库</button>
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title" data-i18n="app.title">Muv-Luv Studio</span>
+      </div>
+
+      <select id="presetSelect" aria-label="Profile"></select>
+
+      <div class="segmented" role="radiogroup" aria-label="Mode">
+        <button id="modeReplay" data-mode="replay" class="active" data-i18n="mode.replay">回放</button>
+        <button id="modeObserve" data-mode="observe" data-i18n="mode.observe">观察</button>
+        <button id="modeLive" data-mode="live" data-i18n="mode.live">实机</button>
+      </div>
+
+      <div id="statusIsland" class="status-island idle" role="status" aria-live="polite">
+        <span id="statusText" data-i18n="status.idle">就绪</span>
+        <span id="elapsedText">0.0s</span>
+      </div>
+
+      <div class="spacer"></div>
+
+      <select id="langSelect" aria-label="Language">
+        <option value="system" data-i18n="lang.system">跟随系统</option>
+        <option value="zh-CN">简中</option>
+        <option value="zh-TW">繁中</option>
+        <option value="en-US">EN</option>
+        <option value="ja-JP">日本語</option>
+        <option value="ko-KR">한국어</option>
+      </select>
+      <button id="btnTheme" class="btn btn-sm" data-i18n="btn.theme">主题</button>
+      <button id="btnSettings" class="btn btn-sm" data-i18n="btn.settings">设置</button>
+      <button id="btnStart" class="btn btn-accent" data-i18n="btn.start">开始</button>
+      <button id="btnStop" class="btn btn-danger" data-i18n="btn.stop">停止</button>
+    </header>
+
+    <!-- Persistent Amber Pending Ledger Banner -->
+    <div id="pendingBanner" class="pending-banner hidden" role="alert">
+      <span id="pendingBannerText" data-i18n="pending.banner">检测到待核实账本记录，实跑已被阻断（不自动重试）</span>
+      <div class="spacer"></div>
+      <button id="btnReviewPending" class="btn btn-sm btn-amber" data-i18n="btn.review_pending">查看待核实</button>
+    </div>
+
+    <!-- Main 3-Column Glass Workspace -->
+    <main class="workspace">
+      <aside id="libraryPanel" class="panel glass-surface library-panel">
+        <div class="panel-header">
+          <span data-i18n="panel.library">任务库</span>
+          <span class="badge" id="taskCountBadge">0</span>
+        </div>
+        <div class="panel-body">
+          <input id="taskSearch" type="text" data-i18n-placeholder="search.placeholder" placeholder="搜索任务…" />
+          <div id="libraryList"></div>
+        </div>
+      </aside>
+
+      <section class="panel glass-surface">
+        <div class="panel-header">
+          <span data-i18n="panel.queue">执行队列</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span id="queueLockBadge" class="badge badge-amber hidden" data-i18n="queue.locked">运行中锁定</span>
+            <button id="btnManageProfiles" class="btn btn-sm" data-i18n="btn.profiles">管理方案</button>
+            <button id="btnSaveProfile" class="btn btn-sm" data-i18n="btn.save">保存方案</button>
+          </div>
+        </div>
+        <div id="queueList" class="panel-body"></div>
+      </section>
+
+      <section class="right-col">
+        <!-- Upper Always-On 16:9 Emulator Monitor -->
+        <div id="monitorCard" class="panel glass-surface monitor-card">
+          <div class="panel-header monitor-header">
+            <div class="mon-title-group">
+              <span id="monDot" class="mon-dot" aria-hidden="true"></span>
+              <span id="monTitle" data-i18n="mon.title">实时画面</span>
+              <span id="monModeBadge" class="badge" data-i18n="mon.mode.idle">未连接</span>
+              <span id="monMeta" class="mon-meta">-</span>
+            </div>
+            <div class="mon-actions">
+              <button id="btnMonToggle" class="btn btn-sm" data-i18n="mon.btn.start">监看</button>
+              <button id="btnMonPause" class="btn btn-sm" data-i18n="mon.btn.pause">暂停</button>
+              <button id="btnMonParse" class="btn btn-sm" data-i18n="mon.btn.parse">识别</button>
+              <button id="btnMonPopout" class="btn btn-sm" data-i18n="mon.btn.popout">弹出</button>
+              <button id="btnMonCollapse" class="btn btn-sm" data-i18n="mon.btn.collapse">收起</button>
+            </div>
+          </div>
+          <div id="monBody" class="mon-body">
+            <div id="monStage" class="mon-stage">
+              <img id="monitorImg" class="mon-img hidden" alt="emulator monitor" />
+              <canvas id="monitorOverlayCanvas" class="mon-overlay"></canvas>
+              <div id="monPlaceholder" class="mon-placeholder" data-i18n="mon.placeholder">选择设备后点击“监看”即可只读查看实时画面</div>
+              <div id="monStaleBanner" class="mon-stale hidden"></div>
+            </div>
+            <div class="cadence-bar">
+              <span class="cadence-label" data-i18n="cadence.label">脚本取帧</span>
+              <div id="cadenceQuickGroup" class="segmented segmented-xs">
+                <button type="button" data-interval="1000">1000ms</button>
+                <button type="button" data-interval="500">500ms</button>
+                <button type="button" data-interval="250" class="active">250ms</button>
+                <button type="button" data-interval="150">150ms</button>
+              </div>
+              <div class="spacer"></div>
+              <span id="monFpsInfo" class="mon-meta"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lower Inspector / Sticky Current Page + 3-Tab Detailed Log -->
+        <div id="logPanel" class="panel glass-surface log-panel">
+          <div class="panel-header">
+            <div class="segmented">
+              <button id="tabParams" class="active" data-i18n="panel.inspector">参数与风险检查</button>
+              <button id="tabEvidence" data-i18n="panel.evidence">实时证据与日志</button>
+            </div>
+          </div>
+          <div id="inspectorBody" class="panel-body"></div>
+          <div id="evidenceBody" class="panel-body hidden">
+            <div id="currentPageBar" class="current-page-bar">
+              <span id="curPageName" class="badge badge-pink" data-i18n="page.idle">页面：待机</span>
+              <span id="curPageFrame" class="mon-meta">#-</span>
+              <span id="curPageSignals" class="mon-meta"></span>
+            </div>
+            <div class="log-toolbar">
+              <div class="segmented segmented-xs">
+                <button type="button" id="logTabRun" class="active" data-logtab="run" data-i18n="log.tab.run">运行日志</button>
+                <button type="button" id="logTabPage" data-logtab="page" data-i18n="log.tab.page">页面内容</button>
+                <button type="button" id="logTabEvidence" data-logtab="evidence" data-i18n="log.tab.evidence">识别依据</button>
+              </div>
+              <div class="spacer"></div>
+              <span class="badge" id="eventCounter">0</span>
+              <button id="btnLogPause" class="btn btn-sm" data-i18n="log.btn.pause">暂停滚动</button>
+              <span id="logUnreadBadge" class="badge badge-amber hidden">0</span>
+              <button id="btnCopyLog" class="btn btn-sm" data-i18n="btn.copy_summary">复制摘要</button>
+            </div>
+            <input id="logFilter" type="text" data-i18n-placeholder="log.filter_placeholder" placeholder="筛选日志…" />
+            <div id="evidenceLog" class="log-box"></div>
+            <div id="pageFieldsBox" class="field-kv-grid hidden"></div>
+            <div id="evidenceDetailBox" class="log-box hidden"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Utility Pill Bar -->
+    <footer class="footerbar glass-surface">
+      <button id="btnDevices" class="btn btn-sm" data-i18n="btn.devices">设备与环境</button>
+      <button id="btnHistory" class="btn btn-sm" data-i18n="btn.history">运行历史</button>
+      <button id="btnImport" class="btn btn-sm" data-i18n="btn.import">导入旧实例</button>
+      <button id="btnExport" class="btn btn-sm" data-i18n="btn.export">导出诊断</button>
+      <span id="selectedDeviceBadge" class="badge" data-i18n="device.none">未选择设备</span>
+      <div class="spacer"></div>
+      <span data-i18n="app.ocr_note">游戏识别固定简体中文</span>
+      <span id="versionTag" class="badge"></span>
+    </footer>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Standard Tabbed Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" data-close-backdrop="true">
+    <div class="modal-card modal-wide glass-surface">
+      <div class="modal-head">
+        <h3 style="margin:0" data-i18n="settings.title">工作台设置</h3>
+        <button id="btnCloseSettings" class="btn btn-sm" data-i18n="btn.close">关闭</button>
+      </div>
+      <div class="settings-layout">
+        <nav class="settings-nav" role="tablist">
+          <button class="settings-tab active" data-stab="general" data-i18n="settings.tab.general">常规与外观</button>
+          <button class="settings-tab" data-stab="engine" data-i18n="settings.tab.engine">设备与识别</button>
+          <button class="settings-tab" data-stab="safety" data-i18n="settings.tab.safety">恢复与安全</button>
+          <button class="settings-tab" data-stab="diagnostics" data-i18n="settings.tab.diagnostics">日志与内存</button>
+          <button class="settings-tab" data-stab="capabilities" data-i18n="settings.tab.capabilities">能力与关于</button>
+        </nav>
+        <div class="settings-content">
+          <div class="settings-pane" data-spane="general">
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="settings.lang">界面语言</div>
+                <div class="field-note" data-i18n="settings.lang_hint">仅影响界面文案；游戏 OCR 识别固定使用简体中文</div>
+              </div>
+              <select id="setLang">
+                <option value="system" data-i18n="lang.system">跟随系统</option>
+                <option value="zh-CN">简体中文</option>
+                <option value="zh-TW">繁體中文</option>
+                <option value="en-US">English</option>
+                <option value="ja-JP">日本語</option>
+                <option value="ko-KR">한국어</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.theme">外观主题</div>
+              <select id="setTheme">
+                <option value="system" data-i18n="choice.theme.system">跟随系统</option>
+                <option value="light" data-i18n="choice.theme.light">浅色玻璃</option>
+                <option value="dark" data-i18n="choice.theme.dark">深色玻璃</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.ui_scale">界面缩放</div>
+              <select id="setUiScale">
+                <option value="90">90%</option>
+                <option value="100">100%</option>
+                <option value="110">110%</option>
+                <option value="125">125%</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.reduced_motion">减弱动态效果</div>
+              <input id="setReducedMotion" type="checkbox" class="toggle-check" />
+            </div>
+          </div>
+
+          <div class="settings-pane hidden" data-spane="engine">
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.adb_path">默认 ADB 路径</div>
+              <input id="setAdbPath" type="text" data-i18n-placeholder="device.adb_placeholder" placeholder="可选：adb.exe 绝对路径" style="width:240px" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.default_device">默认设备序列号</div>
+              <input id="setDefaultDevice" type="text" placeholder="127.0.0.1:16384" style="width:180px" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.capture_mode">截图通道</div>
+              <select id="setCaptureMode">
+                <option value="auto" data-i18n="choice.capture.auto">自动（优先 MuMu IPC）</option>
+                <option value="mumu_ipc" data-i18n="choice.capture.mumu_ipc">MuMu 共享内存 IPC</option>
+                <option value="adb_raw" data-i18n="choice.capture.adb_raw">ADB 原始帧（raw RGBA）</option>
+                <option value="adb_png" data-i18n="choice.capture.adb_png">ADB 通用 PNG</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.mumu_vm_index">MuMu 实例编号</div>
+              <input id="setMumuVm" type="number" min="0" max="15" style="width:88px" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.ocr_fast_mode">快速 OCR 模式（0.75× 缩放）</div>
+              <input id="setOcrFast" type="checkbox" class="toggle-check" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.ocr_threads">OCR 推理线程数（0=自动）</div>
+              <select id="setOcrThreads">
+                <option value="0">0 (Auto)</option>
+                <option value="2">2</option>
+                <option value="4">4</option>
+                <option value="8">8</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="settings.script_capture_interval_ms">脚本取帧间隔（毫秒）</div>
+                <div class="field-note" data-i18n="settings.script_capture_hint">控制脚本观察循环速度，与预览帧率互相独立</div>
+              </div>
+              <select id="setScriptIntervalMs">
+                <option value="1000">1000 ms (1 Hz)</option>
+                <option value="500">500 ms (2 Hz)</option>
+                <option value="250">250 ms (4 Hz)</option>
+                <option value="150">150 ms (6.7 Hz)</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.preview_max_fps">监看预览上限（FPS）</div>
+              <select id="setPreviewMaxFps">
+                <option value="1">1 FPS</option>
+                <option value="2">2 FPS</option>
+                <option value="5">5 FPS</option>
+                <option value="10">10 FPS</option>
+                <option value="15">15 FPS</option>
+                <option value="24">24 FPS</option>
+                <option value="30">30 FPS</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.ui_event_poll_ms">界面日志轮询间隔（毫秒）</div>
+              <input id="setPollMs" type="number" min="80" max="2000" step="10" style="width:100px" />
+            </div>
+          </div>
+
+          <div class="settings-pane hidden" data-spane="safety">
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.recovery_mode">默认异常恢复策略</div>
+              <select id="setRecoveryMode">
+                <option value="wait" data-i18n="choice.recover.wait">等待模式（不启停）</option>
+                <option value="restart" data-i18n="choice.recover.restart">允许重启目标应用</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.recovery_max_retries">最大恢复重试次数</div>
+              <input id="setRecoveryRetries" type="number" min="0" max="10" style="width:88px" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.recovery_timeout_s">恢复超时（秒）</div>
+              <input id="setRecoveryTimeout" type="number" min="30" max="1800" step="10" style="width:100px" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.auto_insert_launch">队列首项自动补启动</div>
+              <input id="setAutoLaunch" type="checkbox" class="toggle-check" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.zero_diamond_guard">零钻支保护（禁止默认消费）</div>
+              <input id="setZeroDiamond" type="checkbox" class="toggle-check" />
+            </div>
+          </div>
+
+          <div class="settings-pane hidden" data-spane="diagnostics">
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.log_max_kb">单日志轮转上限（KB）</div>
+              <input id="setLogMaxKb" type="number" min="64" max="2048" step="64" style="width:100px" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.log_max_files">保留日志份数</div>
+              <input id="setLogMaxFiles" type="number" min="1" max="20" style="width:88px" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.max_events">事件内存缓冲上限（条）</div>
+              <input id="setMaxEvents" type="number" min="500" max="5000" step="100" style="width:100px" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.screenshots_enabled">诊断默认保存截图</div>
+              <input id="setScreenshots" type="checkbox" class="toggle-check" />
+            </div>
+          </div>
+
+          <div class="settings-pane hidden" data-spane="capabilities">
+            <div id="capListBox" class="cap-grid"></div>
+            <div class="field" style="margin-top:8px">
+              <div class="field-note"><strong data-i18n="settings.about_version">独立版版本</strong>: <span id="aboutVersion">-</span></div>
+              <div class="field-note"><strong data-i18n="settings.about_data_dir">用户数据目录</strong>: <span id="aboutDataDir">-</span></div>
+              <div class="field-note"><strong data-i18n="settings.about_ledger_path">实跑账本路径</strong>: <span id="aboutLedgerPath">-</span></div>
+              <div class="field-note" data-i18n="settings.about_ocr_fixed">游戏识别语言：固定简体中文（zh-CN）</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnResetSettings" class="btn" data-i18n="btn.reset_defaults">恢复默认</button>
+        <div class="spacer"></div>
+        <button id="btnCancelSettings" class="btn" data-i18n="btn.cancel">取消</button>
+        <button id="btnSaveSettings" class="btn btn-accent" data-i18n="btn.apply_save">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profiles Manager Modal (replaces browser prompt) -->
+  <div id="profilesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" data-close-backdrop="true">
+    <div class="modal-card glass-surface">
+      <div class="modal-head">
+        <h3 style="margin:0" data-i18n="profiles.title">个人方案管理</h3>
+        <button id="btnCloseProfiles" class="btn btn-sm" data-i18n="btn.close">关闭</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <input id="profileNameInput" type="text" data-i18n-placeholder="profiles.name_placeholder" placeholder="输入新方案名称" style="flex:1" />
+        <button id="btnProfileSaveNew" class="btn btn-sm btn-accent" data-i18n="profiles.save_current">保存当前队列</button>
+      </div>
+      <div id="profilesListBox" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- Live Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-surface">
+      <h3 style="margin:0" data-i18n="confirm.title">实机执行确认</h3>
+      <div id="confirmSummary" class="log-box"></div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input id="confirmAccountChk" type="checkbox" />
+        <span data-i18n="confirm.account">我已核实当前设备上的账号与区服正确</span>
+      </label>
+      <div class="field-note" data-i18n="confirm.warn">确认绑定当前计划摘要；修改计划或切换设备后须重新确认。</div>
+      <div class="modal-foot">
+        <div class="spacer"></div>
+        <button id="btnCancelConfirm" class="btn" data-i18n="btn.cancel">取消</button>
+        <button id="btnConfirmGo" class="btn btn-accent" disabled data-i18n="btn.confirm_live">确认并开始实跑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Devices, Environment & Doctor Modal -->
+  <div id="devicesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" data-close-backdrop="true">
+    <div class="modal-card modal-wide glass-surface">
+      <div class="modal-head">
+        <h3 style="margin:0" data-i18n="btn.devices">设备与环境</h3>
+        <button id="btnCloseDevices" class="btn btn-sm" data-i18n="btn.close">关闭</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <input id="adbPathInput" type="text" data-i18n-placeholder="device.adb_placeholder" placeholder="可选：adb.exe 绝对路径" style="flex:1;min-width:200px" />
+        <button id="btnScanDevices" class="btn btn-sm btn-accent" data-i18n="btn.scan">重新扫描</button>
+        <button id="btnDoctorOffline" class="btn btn-sm" data-i18n="btn.doctor_offline">离线自检</button>
+        <button id="btnDoctorObserve" class="btn btn-sm" data-i18n="btn.doctor_observe">设备只读观察</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <input id="localEndpoint" type="text" placeholder="127.0.0.1:16384" aria-label="ADB localhost" style="flex:1;min-width:160px" />
+        <button id="btnLocalConnect" class="btn btn-sm" data-i18n="btn.local_connect">连接本地模拟器</button>
+      </div>
+      <div id="deviceListBox" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div id="envStatusBox" class="log-box"></div>
+    </div>
+  </div>
+
+  <!-- Pending Ledger Reconciliation Modal -->
+  <div id="pendingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" data-close-backdrop="true">
+    <div class="modal-card glass-surface">
+      <div class="modal-head">
+        <h3 style="margin:0" data-i18n="btn.review_pending">查看待核实</h3>
+        <button id="btnClosePending" class="btn btn-sm" data-i18n="btn.close">关闭</button>
+      </div>
+      <input id="pendingReasonInput" type="text" data-i18n-placeholder="pending.reason_placeholder" placeholder="必填：人工核实说明（如已截图核对无扣钻）" />
+      <input id="pendingEvidenceInput" type="text" placeholder="必填：可核查的证据引用（如截图文件名或帧号）" />
+      <div id="pendingListBox" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- Legacy Read-Only Import Modal -->
+  <div id="importModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" data-close-backdrop="true">
+    <div class="modal-card glass-surface">
+      <div class="modal-head">
+        <h3 style="margin:0" data-i18n="import.title">只读导入旧实例副本</h3>
+        <button id="btnCloseImport" class="btn btn-sm" data-i18n="btn.close">关闭</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <input id="importPathInput" type="text" data-i18n-placeholder="import.placeholder" placeholder="输入旧实例 JSONC 副本完整路径" style="flex:1" />
+        <button id="btnImportPreview" class="btn btn-sm btn-accent" data-i18n="import.preview">预览差异</button>
+      </div>
+      <div id="importDiffBox" class="log-box"></div>
+      <div class="modal-foot">
+        <input id="importSaveName" type="text" data-i18n-placeholder="import.save_name_placeholder" placeholder="新方案名称" style="flex:1" />
+        <button id="btnImportSave" class="btn btn-sm btn-accent" data-i18n="import.save">另存为新方案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Redacted Diagnostics Modal -->
+  <div id="exportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" data-close-backdrop="true">
+    <div class="modal-card glass-surface">
+      <div class="modal-head">
+        <h3 style="margin:0" data-i18n="export.title">导出脱敏诊断包</h3>
+        <button id="btnCloseExport" class="btn btn-sm" data-i18n="btn.close">关闭</button>
+      </div>
+      <div class="field-note" data-i18n="export.note">自动排除 SQLite 账本、私钥、密码与全屏 OCR 原文。</div>
+      <div id="exportPreviewBox" class="log-box"></div>
+      <div class="modal-foot">
+        <button id="btnExportRefresh" class="btn btn-sm" data-i18n="export.preview">刷新预览</button>
+        <div class="spacer"></div>
+        <button id="btnExportZip" class="btn btn-sm btn-accent" data-i18n="btn.export_zip">生成脱敏诊断包</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Run History Modal -->
+  <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" data-close-backdrop="true">
+    <div class="modal-card glass-surface">
+      <div class="modal-head">
+        <h3 style="margin:0" data-i18n="history.title">运行历史（最近 50 次）</h3>
+        <button id="btnCloseHistory" class="btn btn-sm" data-i18n="btn.close">关闭</button>
+      </div>
+      <div id="historyListBox" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="log_poller.js"></script>
+  <script src="draft_auth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

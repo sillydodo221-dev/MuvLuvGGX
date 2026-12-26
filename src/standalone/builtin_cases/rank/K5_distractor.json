@@ -1,0 +1,10 @@
+{
+  "case_id": "K5_distractor",
+  "task": "rank",
+  "description": "左上同名关卡详情、菜单遮挡与重复帧号循环，不得误点或重复累计",
+  "frames": [
+    {"frame_id": 501, "page_tag": "quest_detail", "texts": ["主线关卡", "排行榜"], "extra": {"title_in_top_left": true}},
+    {"frame_id": 502, "page_tag": "menu", "texts": ["各项设置", "返回标题界面"], "extra": {}},
+    {"frame_id": 502, "page_tag": "rank_page", "texts": ["排行榜", "批量领取"], "extra": {"already_claimed": false}}
+  ]
+}

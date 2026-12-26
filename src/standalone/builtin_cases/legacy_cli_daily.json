@@ -1,0 +1,53 @@
+{
+  "case_id": "legacy_cli_daily",
+  "description": "默认预设「旧 CLI 兼容日常」内置回放场景（合成帧，零设备写入）",
+  "tasks": {
+    "dig": [
+      {"frame_id": 31, "page_tag": "home", "texts": ["主界面"], "templates": ["home_dig_cart.png"], "extra": {}},
+      {"frame_id": 32, "page_tag": "dig_panel", "texts": ["采掘"], "extra": {"normal_claimable": true, "elapsed_h": 4.2, "rapid_remaining": 3, "price": 50, "diamonds": 2985}},
+      {"frame_id": 33, "page_tag": "dig_panel", "texts": ["采掘"], "extra": {"normal_claimable": false, "elapsed_h": 0.0, "claimed": true}}
+    ],
+    "activity": [
+      {"frame_id": 41, "page_tag": "activity_panel", "texts": ["课外活动"], "extra": {"claimable": 1, "free_slots": 1, "running": 2}},
+      {"frame_id": 42, "page_tag": "activity_confirm", "texts": ["派遣确认"], "extra": {"confirm_name": "派遣", "cost": 0}},
+      {"frame_id": 43, "page_tag": "activity_panel", "texts": ["课外活动"], "extra": {"claimable": 0, "free_slots": 0, "running": 3}}
+    ],
+    "enhance": [
+      {"frame_id": 51, "page_tag": "level_link", "texts": ["等级链接", "一键强化"], "extra": {"level": 100, "button_enabled": true, "diamond_cost": 0}},
+      {"frame_id": 52, "page_tag": "level_link", "texts": ["等级链接"], "extra": {"level": 101, "cleanup_ok": true}}
+    ],
+    "sim": [
+      {"frame_id": 91, "page_tag": "sim_branch_list", "texts": ["模拟战"], "extra": {"branches": {"main": {"remaining": 1, "locked": false}}}},
+      {"frame_id": 92, "page_tag": "sim_prep", "texts": ["主线", "出击"], "extra": {"remaining": 1}},
+      {"frame_id": 93, "page_tag": "battle_result", "texts": ["VICTORY"], "extra": {"result": "win", "quota_decreased": true}}
+    ],
+    "rank": [
+      {"frame_id": 21, "page_tag": "level_list", "texts": ["主线关卡", "排行榜"], "templates": ["level_rank.png"], "extra": {}},
+      {"frame_id": 22, "page_tag": "rank_page", "texts": ["排行榜", "批量领取"], "extra": {"already_claimed": false}},
+      {"frame_id": 23, "page_tag": "reward", "texts": ["获得奖励", "补给物资"], "extra": {"item": "补给物资", "quantity": 16}},
+      {"frame_id": 24, "page_tag": "home", "texts": ["主界面"], "extra": {}},
+      {"frame_id": 25, "page_tag": "home", "texts": ["主界面"], "extra": {}}
+    ],
+    "group": [
+      {"frame_id": 71, "page_tag": "group_stage", "texts": ["社团压制战"], "extra": {"branch": "first", "remaining": 3}}
+    ],
+    "date": [
+      {"frame_id": 111, "page_tag": "date_campus", "texts": ["学园"], "extra": {"remaining": 1, "candidates": ["哈丽特·米尔斯"]}},
+      {"frame_id": 112, "page_tag": "date_confirm", "texts": ["哈丽特·米尔斯"], "extra": {"character": "哈丽特·米尔斯", "remaining": 1, "cost": 0}},
+      {"frame_id": 113, "page_tag": "date_settle", "texts": ["约会完成"], "extra": {"character": "哈丽特·米尔斯", "remaining_after": 0, "affinity": 12}},
+      {"frame_id": 114, "page_tag": "date_campus", "texts": ["学园"], "extra": {"remaining": 0, "settlement_cleared": true}}
+    ],
+    "exercise": [
+      {"frame_id": 61, "page_tag": "exercise_prep", "texts": ["演习", "出击"], "extra": {"remaining": 2, "difficulty": "NORMAL"}},
+      {"frame_id": 62, "page_tag": "battle", "texts": ["战斗中"], "extra": {}},
+      {"frame_id": 63, "page_tag": "battle_result", "texts": ["VICTORY"], "extra": {"result": "win", "score": 12000}}
+    ],
+    "daily": [
+      {"frame_id": 101, "page_tag": "daily_tab", "texts": ["每日"], "extra": {"tab": "daily", "pink_claim_enabled": true}},
+      {"frame_id": 102, "page_tag": "reward", "texts": ["获得了以下奖励"]},
+      {"frame_id": 103, "page_tag": "daily_tab", "texts": ["已通关每日任务"], "extra": {"tab": "daily", "pink_claim_enabled": false}},
+      {"frame_id": 104, "page_tag": "daily_tab", "texts": ["每周"], "extra": {"tab": "weekly", "pink_claim_enabled": false}},
+      {"frame_id": 105, "page_tag": "daily_tab", "texts": ["成就"], "extra": {"tab": "achievement", "pink_claim_enabled": false}}
+    ]
+  }
+}

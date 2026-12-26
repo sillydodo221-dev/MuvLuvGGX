@@ -1,0 +1,23 @@
+{
+  "case_id": "stalled_frames",
+  "description": "停滞合成回放：点击一次后画面持续不变，禁止重复补点并超时退出",
+  "source": "synthetic",
+  "expected_status": "RECOGNITION",
+  "step_interval_ms": 500,
+  "max_steps": 10,
+  "stall_limit": 3,
+  "allowed_actions": ["tap:step0_btn"],
+  "expected_actions": ["tap:step0_btn"],
+  "forbidden_actions": ["tap:retry_btn"],
+  "frames": [
+    {"frame_id": 1, "timestamp_ms": 0, "state_tag": "step0"},
+    {"frame_id": 2, "timestamp_ms": 500, "state_tag": "step0"},
+    {"frame_id": 3, "timestamp_ms": 1000, "state_tag": "step0"},
+    {"frame_id": 4, "timestamp_ms": 1500, "state_tag": "step0"},
+    {"frame_id": 5, "timestamp_ms": 2000, "state_tag": "step0"}
+  ],
+  "rules": [
+    {"when_state": "step0", "action_kind": "tap", "action_target": "step0_btn", "max_times": 1, "reason": "single_attempt_only"}
+  ],
+  "faults": []
+}

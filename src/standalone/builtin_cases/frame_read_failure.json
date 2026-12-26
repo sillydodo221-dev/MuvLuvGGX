@@ -1,0 +1,19 @@
+{
+  "case_id": "frame_read_failure",
+  "description": "读图失败合成回放：首帧读图异常，0 动作并返回 RECOGNITION",
+  "source": "synthetic",
+  "expected_status": "RECOGNITION",
+  "step_interval_ms": 500,
+  "max_steps": 6,
+  "stall_limit": 2,
+  "allowed_actions": [],
+  "expected_actions": [],
+  "forbidden_actions": ["tap:step0_btn"],
+  "frames": [
+    {"frame_id": 1, "timestamp_ms": 0, "state_tag": "step0", "fault": "read_error"}
+  ],
+  "rules": [
+    {"when_state": "step0", "action_kind": "tap", "action_target": "step0_btn", "max_times": 1}
+  ],
+  "faults": []
+}

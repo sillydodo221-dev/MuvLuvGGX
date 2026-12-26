@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "description": "从旧版 tests/p0_framework_replay.py (11) 与 tests/p1_framework_replay.py (3) 抽取的 14 条场景预期清单",
+  "count": 14,
+  "cases": [
+    {
+      "new_case_id": "P0-01-launch-normal-title",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_normal_title_enters_home_automatically",
+      "target_card": "T01",
+      "expected_status": "SUCCESS",
+      "allowed_actions": ["stop_app", "start_app", "click:title"],
+      "forbidden_actions": ["click:business_before_verified"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-02-launch-login-prompt-stop",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_login_prompt_stops_without_another_click",
+      "target_card": "T01",
+      "expected_status": "BLOCKED",
+      "allowed_actions": ["stop_app", "start_app", "click:title"],
+      "forbidden_actions": ["click:after_login_prompt", "click:business_before_verified"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-03-launch-reward-region-guard",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_reward_path_reaches_real_region_guard_before_business",
+      "target_card": "T01",
+      "expected_status": "BLOCKED",
+      "allowed_actions": ["stop_app", "start_app", "click:title", "verify_region"],
+      "forbidden_actions": ["task:dig_before_region_verified"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-04-quest-round-limit-and-stop",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_quest_gui_limit_repeats_native_win_and_manual_stop",
+      "target_card": "T12",
+      "expected_status": "SUCCESS",
+      "allowed_actions": ["tap:sortie", "tap:next"],
+      "forbidden_actions": ["tap:retry_battle", "tap:after_manual_stop"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-05-plan-override-isolation",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_current_gui_overrides_round_trip_through_native_tasker",
+      "target_card": "A04",
+      "expected_status": "SUCCESS",
+      "allowed_actions": [],
+      "forbidden_actions": ["tap:any"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-06-maze-invalid-inputs-stop",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_invalid_maze_inputs_stop_without_recovery_or_device_actions",
+      "target_card": "A04",
+      "expected_status": "BLOCKED",
+      "allowed_actions": [],
+      "forbidden_actions": ["recover:any", "tap:any"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-07-worker-protocol-roundtrip",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_real_agent_ipc_registers_and_executes_custom_action_without_device",
+      "target_card": "K02",
+      "expected_status": "SUCCESS",
+      "allowed_actions": [],
+      "forbidden_actions": ["tap:any"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-08-dig-budget-and-ledger-dedup",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_dig_limits_and_spend_record_survive_native_resubmission",
+      "target_card": "T05",
+      "expected_status": "SUCCESS",
+      "allowed_actions": ["tap:dig_speed", "tap:confirm_once"],
+      "forbidden_actions": ["tap:confirm_second_time"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-09-failed-resume-stops-queue",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_failed_resume_node_does_not_leave_work_for_the_scheduler",
+      "target_card": "K08",
+      "expected_status": "RECOVERY",
+      "allowed_actions": ["recover:single_attempt"],
+      "forbidden_actions": ["recover:second_attempt", "task:next_after_recovery_fail"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-10-enhance-pre-consumption-resume",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_enhance_pre_consumption_failure_resumes_and_succeeds_without_max_hit_block",
+      "target_card": "T07",
+      "expected_status": "SUCCESS",
+      "allowed_actions": ["recover:single_attempt", "tap:enhance_once"],
+      "forbidden_actions": ["tap:enhance_twice"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P0-11-popup-network-error-recovery",
+      "legacy_file": "tests/p0_framework_replay.py",
+      "legacy_method": "test_popup_network_error_under_jumpback_redirects_to_resume_and_restores_next",
+      "target_card": "K08",
+      "expected_status": "SUCCESS",
+      "allowed_actions": ["recover:single_attempt", "prepare_team"],
+      "forbidden_actions": ["tap:stale_frame"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P1-01-sample-ocr-and-click-free-probe",
+      "legacy_file": "tests/p1_framework_replay.py",
+      "legacy_method": "test_b3_native_sample_ocr_and_click_free_agent_probe",
+      "target_card": "H03",
+      "expected_status": "SUCCESS",
+      "allowed_actions": [],
+      "forbidden_actions": ["tap:any", "swipe:any", "start_app", "stop_app"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P1-02-global-replay-isolation",
+      "legacy_file": "tests/p1_framework_replay.py",
+      "legacy_method": "test_b4_native_global_dry_run_isolates_launch_dig_maze_queue",
+      "target_card": "A05",
+      "expected_status": "SUCCESS",
+      "allowed_actions": ["virtual:stop_app", "virtual:start_app", "virtual:click"],
+      "forbidden_actions": ["adb:real_call", "emulator:start"],
+      "source": "legacy_extracted"
+    },
+    {
+      "new_case_id": "P1-03-roi-fallback-and-victory-negative",
+      "legacy_file": "tests/p1_framework_replay.py",
+      "legacy_method": "test_c3_local_roi_fallback_and_unknown_victory_never_false_positives",
+      "target_card": "H03",
+      "expected_status": "SUCCESS",
+      "allowed_actions": [],
+      "forbidden_actions": ["decision:false_victory", "decision:detail_as_level_list"],
+      "source": "legacy_extracted"
+    }
+  ]
+}

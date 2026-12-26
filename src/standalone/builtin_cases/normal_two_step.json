@@ -1,0 +1,23 @@
+{
+  "case_id": "normal_two_step",
+  "description": "正常两步合成回放：两次受控点击后到达完成态",
+  "source": "synthetic",
+  "expected_status": "SUCCESS",
+  "step_interval_ms": 500,
+  "max_steps": 8,
+  "stall_limit": 2,
+  "allowed_actions": ["tap:step0_btn", "tap:step1_btn"],
+  "expected_actions": ["tap:step0_btn", "tap:step1_btn"],
+  "forbidden_actions": [],
+  "frames": [
+    {"frame_id": 1, "timestamp_ms": 0, "state_tag": "step0", "ocr_texts": ["STEP0"]},
+    {"frame_id": 2, "timestamp_ms": 500, "state_tag": "step1", "ocr_texts": ["STEP1"]},
+    {"frame_id": 3, "timestamp_ms": 1000, "state_tag": "done", "ocr_texts": ["DONE"]}
+  ],
+  "rules": [
+    {"when_state": "step0", "action_kind": "tap", "action_target": "step0_btn", "max_times": 1, "reason": "advance_step0"},
+    {"when_state": "step1", "action_kind": "tap", "action_target": "step1_btn", "max_times": 1, "reason": "advance_step1"},
+    {"when_state": "done", "next_status": "SUCCESS", "reason": "two_step_verified"}
+  ],
+  "faults": []
+}

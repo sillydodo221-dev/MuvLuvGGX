@@ -1,0 +1,10 @@
+{
+  "case_id": "K3_offline_after_submit",
+  "task": "rank",
+  "description": "点击领取后掉线，必须返回 UNKNOWN 并保留 pending_operation_id，禁止补点",
+  "frames": [
+    {"frame_id": 301, "page_tag": "level_list", "texts": ["主线关卡", "排行榜"], "templates": ["level_rank.png"], "extra": {}},
+    {"frame_id": 302, "page_tag": "rank_page", "texts": ["排行榜", "批量领取"], "extra": {"already_claimed": false}},
+    {"frame_id": 303, "page_tag": "offline", "texts": ["网络连接中断"], "extra": {}}
+  ]
+}
